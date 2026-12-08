@@ -18,7 +18,8 @@ from pathlib import Path
 
 PKG = "jobshop"
 OUT = Path(__file__).parent / "JobShop" / "JobShop.alp"
-_next_id = [1800000000000]
+ID_BASE = 1800000000000  # element IDs count up from here, so the output is identical on every run
+_next_id = [ID_BASE]
 
 
 def nid() -> int:
@@ -437,10 +438,12 @@ DOWNTIMES = [
 OBS = [("arrival_h", "double[]", "root.toArr(root.arrivals)"), ("ship_h", "double[]", "root.toArr(root.ships)"),
        ("family", "double[]", "root.toArr(root.families)"), ("open_arrival_h", "double[]", "root.openArrivals()"),
        ("util_machines", "double", "root.machines.utilization()"), ("util_testbay", "double", "root.testBay.utilization()"),
-       ("util_crew", "double", "root.crew.utilization()")]
+       ("util_crew", "double", "root.crew.utilization()"),
+       ("n_created", "double", "(double) root.source.count()")]  # Source counter, independent of the bookkeeping; long -> double cast needed
 
 
 def build() -> str:
+    _next_id[0] = ID_BASE  # restart IDs: same input -> byte-identical .alp (checked by tests/test_model_generator.py)
     main_id, order_id = nid(), nid()
     main_level, order_level = nid(), nid()
 

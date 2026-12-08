@@ -5028,13 +5028,18 @@ return r;]]></Body>
 				<Name><![CDATA[util_crew]]></Name>
 				<Type><![CDATA[double]]></Type>
 			</ObservationField>
+			<ObservationField>
+				<Name><![CDATA[n_created]]></Name>
+				<Type><![CDATA[double]]></Type>
+			</ObservationField>
 			<ObservationCode><![CDATA[arrival_h = root.toArr(root.arrivals);
 ship_h = root.toArr(root.ships);
 family = root.toArr(root.families);
 open_arrival_h = root.openArrivals();
 util_machines = root.machines.utilization();
 util_testbay = root.testBay.utilization();
-util_crew = root.crew.utilization();]]></ObservationCode>
+util_crew = root.crew.utilization();
+n_created = (double) root.source.count();]]></ObservationCode>
 			<StopCondition><![CDATA[false]]></StopCondition>
 			<ConfigurationField>
 				<Name><![CDATA[demand_per_day]]></Name>

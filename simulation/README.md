@@ -76,14 +76,26 @@ length. 400 designs x 4 seeds = 1,600 runs, `run_id = seed_idx * 400 + design_id
 Lead time statistics (mean, p50, **p90**), throughput and WIP are computed in Python from `orders.csv.gz`.
 Orders still in the shop at the end are kept, so runs whose WIP keeps growing can be spotted.
 
-## Verification (default inputs, seed 1)
+## Verification
 
-| Check | Simulated | Expected |
-| --- | --- | --- |
-| Utilisation machines / test bay / crew | 0.694 / 0.692 / 0.556 | 0.688 / 0.679 / 0.551 (nominal, `generate_design.py`) |
-| Little's law (time-average WIP vs arrival rate x mean lead time) | 5.51 | 5.49 |
-| Same seed twice / different seed | identical / different | |
-| Batch runner: 20 runs on 4 threads vs a separate earlier batch | identical, run by run and order by order | |
+`scripts/verify_model.py` runs the exported model headless and checks it before any data is generated. Every check is
+computed from the raw per-order output or an independent counter, so none is true by construction. Last result
+(2026-12-08, default inputs, seed 1):
+
+| Check | Result | Measured | Criterion |
+| --- | --- | --- | --- |
+| Trace: isolated orders, lead time / sum of process modes | PASS | 11 orders, ratio 1.01 - 1.23 | every ratio within [0.8, 1.5] (triangular bounds) |
+| Run reaches the horizon | PASS | FINISHED | FINISHED |
+| Conservation: created = shipped + open | PASS | 640 = 636 + 4 (Source counter) | exact |
+| Arrival rate matches demand | PASS | 640 orders (expected 630) | within 4 sd (Poisson) |
+| Family mix: share of large units | PASS | 0.297 (input 0.3) | within 4 sd (binomial) |
+| Little's law | PASS | WIP 5.51 vs lambda*W 5.49 | within 5 % |
+| Utilisation machines / test bay / crew vs nominal | PASS | 0.694 / 0.692 / 0.556 vs 0.688 / 0.679 / 0.551 | within 0.05 |
+| Same seed reproduces the run | PASS | identical | identical order by order |
+| Different seed changes the run | PASS | differs | differs |
+
+The batch runner was also checked: 20 runs on 4 threads reproduce an earlier, separate batch order by order.
+`tests/test_model_generator.py` checks that regenerating the model reproduces the committed `.alp` exactly.
 
 ## Rebuilding the data
 
@@ -91,7 +103,8 @@ Orders still in the shop at the end are kept, so runs whose WIP keeps growing ca
 python3 simulation/model/build_alp.py                       # 1. generate the model
 # 2. AnyLogic PLE: File > Open simulation/model/JobShop/JobShop.alp, Build (F7),
 #    right-click the model > Export > Reinforcement Learning > JobShop.zip
-uv run --group sim python scripts/run_batch.py --model path/to/JobShop.zip --workers 4   # 3. run all 1,600
+uv run --group sim python scripts/verify_model.py --model path/to/JobShop.zip            # 3. verify (exit 1 on FAIL)
+uv run --group sim python scripts/run_batch.py --model path/to/JobShop.zip --workers 4   # 4. run all 1,600
 ```
 
 Needs Java on the PATH (tested with OpenJDK 21) and AnyLogic PLE 8.9.10 for step 2.

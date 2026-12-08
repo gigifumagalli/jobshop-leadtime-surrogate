@@ -24,7 +24,10 @@ Synthetic, generated with an AnyLogic DES model of a 4-step job shop (machining,
 | `data/raw/` | simulation output: one row per run, one row per order |
 | `data/processed/` | one row per run: inputs + lead-time statistics |
 | `notebooks/` | EDA, model selection, tuning |
-| `scripts/` | `generate_design.py` (experiment design), `run_batch.py` (headless simulation runs) |
+| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs) |
+| `tests/` | `pytest`: the committed model matches its generator |
+| `DECISIONS.md` | one dated line per design decision |
+| `BUG_LOG.md` | every defect found: root cause, fix, prevention rule |
 | `src/jobshop_surrogate/` | training script, prediction service |
 | `models/` | trained model |
 
