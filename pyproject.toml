@@ -1,0 +1,28 @@
+[project]
+name = "jobshop-surrogate"
+version = "0.1.0"
+description = "DES reduced-order surrogate: predict p90 order lead time of a synthetic heavy-equipment job shop from its operating parameters"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "lightgbm>=4.7.0",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
+    "scikit-learn==1.7.2",
+    "uvicorn>=0.56.0",
+    "xgboost>=3.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "ipykernel>=7.4.0",
+    "matplotlib>=3.11.2",
+    "pytest>=9.2.0",
+    "scipy>=1.17.1",
+    "seaborn>=0.13.2",
+]
