@@ -20,11 +20,11 @@ Synthetic, generated with an AnyLogic DES model of a 4-step job shop (machining,
 
 | Path | Content |
 | --- | --- |
-| `simulation/` | model spec, experiment design (`design/`), AnyLogic model (`model/`), screenshots |
-| `data/raw_runs/` | per-order output of each simulation run |
+| `simulation/` | model spec, experiment design (`design/`), AnyLogic model generated as code (`model/`), screenshots |
+| `data/raw/` | simulation output: one row per run, one row per order |
 | `data/processed/` | one row per run: inputs + lead-time statistics |
 | `notebooks/` | EDA, model selection, tuning |
-| `scripts/` | `generate_design.py` (experiment design) |
+| `scripts/` | `generate_design.py` (experiment design), `run_batch.py` (headless simulation runs) |
 | `src/jobshop_surrogate/` | training script, prediction service |
 | `models/` | trained model |
 

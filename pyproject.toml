@@ -26,3 +26,6 @@ dev = [
     "scipy>=1.17.1",
     "seaborn>=0.13.2",
 ]
+sim = [
+    "anylogic-alpyne>=1.2.1",
+]

@@ -17,3 +17,9 @@ __pycache__/
 # AnyLogic
 *.alp.bak
 simulation/model/**/*.class
+
+# AnyLogic exports and editor files (rebuild from simulation/model/build_alp.py)
+simulation/model/**/*.zip
+simulation/model/**/*Exported/
+simulation/model/**/database/
+data/raw/logs/

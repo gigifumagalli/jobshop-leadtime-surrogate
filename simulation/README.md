@@ -6,29 +6,48 @@ downstream (notebook, `train.py`, the service) is plain Python. This folder docu
 
 The model is fully synthetic and generic: invented process times, three product families, one line.
 
+## Pipeline
+
+```text
+scripts/generate_design.py   ->  design/run_table.csv            1,600 runs: 400 designs x 4 seeds
+model/build_alp.py           ->  model/JobShop/JobShop.alp       the AnyLogic model, generated as code
+AnyLogic PLE (editor)        ->  Build, Export as "Reinforcement Learning" experiment (zip, not committed)
+scripts/run_batch.py         ->  data/raw/runs.csv, data/raw/orders.csv.gz   headless runs via Alpyne
+```
+
+**Model as code.** An AnyLogic model (`.alp`) is an XML file. `model/build_alp.py` writes it from Python, so every
+block, parameter and line of Java logic is reviewable in a diff. Open the generated `.alp` in AnyLogic to see the
+flowchart or watch an animated run.
+
+**Headless runs.** PLE cannot export a standalone application, but it can export a Reinforcement Learning
+experiment, which [Alpyne](https://github.com/the-anylogic-company/Alpyne) (AnyLogic's Python library) runs without
+the editor. The RL "configuration" is used only to pass the 9 inputs; there are no actions or rewards.
+
 ## The shop
 
 ```text
-Orders (Poisson, 3 families) -> Machining (2 CNC centres) -> Sub-assembly (crew) -> [buffer] -> Test bay (1 stand + 1 crew) -> Ship
+Orders -> Machining (2 CNC) -> Sub-assembly (4 bays, shared crew) -> [buffer] -> Test bay (1 stand + 1 crew) -> Ship
 ```
 
 | Element | Logic |
 | --- | --- |
-| Orders | Poisson arrivals at `demand_per_day`. Family C (large) with probability `share_large`, A and B (small, medium) split the rest equally. One agent type `Order` with a `family` parameter (not one agent type per family). |
-| Machining | 2 identical CNC centres. Time = triangular(0.8m, m, 1.5m), m = 6 / 8 / 12 h (A / B / C). A **changeover** of `changeover_h` is added when a centre's previous order was a different family. Breakdowns: time to failure exponential with mean `machining_mtbf_h`, repair exponential with mean `machining_mttr_h` (per centre). |
-| Sub-assembly | Shared crew pool of `crew_size`. Seizes 1 / 1 / 2 crew, time triangular with m = 8 / 10 / 15 h. If the test-bay buffer is full, the order waits here **still holding its crew** (blocking). |
-| Test-bay buffer | Queue with capacity `testbay_buffer` (floor space for large units). |
-| Test bay | 1 test stand + 1 crew from the same pool. Time triangular with m = 3.5 / 4.5 / 6.5 h. Breakdowns with `testbay_mtbf_h` / `testbay_mttr_h`. |
+| Orders | Poisson arrivals at `demand_per_day`. Family C (large) with probability `share_large`; A and B (small, medium) split the rest equally. One agent type `Order` with a `family` variable. |
+| Machining | 2 identical CNC centres. Time = triangular(0.8m, m, 1.5m), m = 6 / 8 / 12 h (A / B / C). A **changeover** of `changeover_h` is added when a centre's previous order was a different family. |
+| Sub-assembly | 4 assembly bays (fixed). The order takes a bay, then 1 / 1 / 2 crew from the shared pool of `crew_size`; time triangular with m = 8 / 10 / 15 h; then the crew is released. |
+| Test-bay buffer | `testbay_buffer` slots. A finished sub-assembly waits **in its bay** for a free slot (blocking). The crew is not held while blocked, which keeps the model free of deadlocks (crew stuck on blocked units while the test bay waits for crew). |
+| Test bay | 1 test stand + 1 crew from the same pool, seized together. Time triangular with m = 3.5 / 4.5 / 6.5 h. |
+| Breakdowns | CNC centres and test stand: time to failure exponential with mean `*_mtbf_h`, repair exponential with mean `*_mttr_h`. **Non-preemptive:** a failure waits for the running order to finish, then the unit is down for the repair. |
 | Ship | Sink. Lead time = ship time - arrival time. |
 
-**Library rule:** Process Modeling Library only (Source, Queue, Seize, Delay, Release, Service, ResourcePool, Sink).
-PLE caps the model time of runs that use the other libraries (Material Handling etc.) at a few hours, so no conveyors,
-cranes or AGVs.
+**Library rule:** Process Modeling Library only. PLE stops runs that use the Material Handling Library at 5 model
+hours ("Material Handling Library in Anylogic Personal Learning Edition allows simulation of 5 hours only"), so no
+conveyors, cranes or AGVs. Process Modeling Library runs reach the full horizon (checked).
 
-**Time:** model time unit = hours. Horizon = 210 days (5,040 h): about 30 days of warm-up plus 180 days of data.
-The exact warm-up cut is chosen in the notebook from the data, not here.
+**Time:** model time unit = hours. Horizon = 210 days (5,040 h). The warm-up cut is chosen in the notebook from the
+data, not here.
 
-The constants above are mirrored in `scripts/generate_design.py`. Change both or neither.
+The process times above are mirrored in `scripts/generate_design.py` (nominal utilisation) and
+`model/build_alp.py` (the model). Change all three places or none.
 
 ## Inputs (one row of `design/run_table.csv` per run)
 
@@ -44,26 +63,35 @@ The constants above are mirrored in `scripts/generate_design.py`. Change both or
 
 The design is a Latin hypercube, kept to the **stable region**: designs whose back-of-envelope bottleneck
 utilisation is above 0.95 are dropped, because there the queue never settles and lead time would depend on the run
-length. 400 designs x 4 seeds = 1,600 runs. `run_id = seed_idx * 400 + design_id`, so each block of 400 runs
-(one Parameter Variation batch, under the PLE limit of 500) covers every design once.
+length. 400 designs x 4 seeds = 1,600 runs, `run_id = seed_idx * 400 + design_id`. Each run's random seed is in
+`run_table.csv`, so any run can be reproduced exactly.
 
-## How a run gets its inputs
+## Output
 
-The Parameter Variation experiment sweeps a single integer parameter `run_id` (for example 0..399 for batch 1).
-On startup, `Main` looks up that row of `run_table.csv` and sets the 9 inputs and the random seed from it.
-(Either through AnyLogic's built-in database, imported from the CSV, or with a plain Java file read.)
+| File | One row per | Columns |
+| --- | --- | --- |
+| `data/raw/runs.csv` | run | `run_id`, `design_id`, `seed_idx`, `seed`, `state` (FINISHED if the run reached the horizon), `n_shipped`, `n_open`, utilisation of machines / test bay / crew, `wall_s` |
+| `data/raw/orders.csv.gz` | order | `run_id`, `family` (0 = A, 1 = B, 2 = C), `arrival_h`, `ship_h` (empty: still in the shop at the end) |
 
-## Output (one file per run)
+Lead time statistics (mean, p50, **p90**), throughput and WIP are computed in Python from `orders.csv.gz`.
+Orders still in the shop at the end are kept, so runs whose WIP keeps growing can be spotted.
 
-Each run writes `run_XXXX.csv` (XXXX = `run_id`), one line per order that left the shop:
+## Verification (default inputs, seed 1)
 
-| Column | Meaning |
-| --- | --- |
-| `run_id` | links back to the inputs in `run_table.csv` |
-| `order_id` | sequence number |
-| `family` | A / B / C |
-| `t_arrival_h`, `t_ship_h` | model time in hours |
+| Check | Simulated | Expected |
+| --- | --- | --- |
+| Utilisation machines / test bay / crew | 0.694 / 0.692 / 0.556 | 0.688 / 0.679 / 0.551 (nominal, `generate_design.py`) |
+| Little's law (time-average WIP vs arrival rate x mean lead time) | 5.51 | 5.49 |
+| Same seed twice / different seed | identical / different | |
+| Batch runner: 20 runs on 4 threads vs a separate earlier batch | identical, run by run and order by order | |
 
-At the end of the run it also writes one line per order still in the shop, with `t_ship_h` empty (needed to spot
-runs whose WIP keeps growing). One file per run means parallel runs never write to the same file.
-Lead time statistics (mean, p50, **p90**), throughput and WIP are computed in Python from these files.
+## Rebuilding the data
+
+```bash
+python3 simulation/model/build_alp.py                       # 1. generate the model
+# 2. AnyLogic PLE: File > Open simulation/model/JobShop/JobShop.alp, Build (F7),
+#    right-click the model > Export > Reinforcement Learning > JobShop.zip
+uv run --group sim python scripts/run_batch.py --model path/to/JobShop.zip --workers 4   # 3. run all 1,600
+```
+
+Needs Java on the PATH (tested with OpenJDK 21) and AnyLogic PLE 8.9.10 for step 2.
