@@ -66,13 +66,35 @@ def _sim():
     return _local.sim
 
 
+def _reset_and_wait(sim, config: dict, attempts: int = 3, wait_s: float = 120.0):
+    """Reset the model and return the status of THIS episode, finished at the horizon.
+
+    Alpyne's reset() sends the new configuration and then waits for a "ready" engine state. The engine is already
+    FINISHED from the previous run, so the wait can return before the new episode has started: the returned status
+    is then the previous run's (an exact duplicate) or the new episode PAUSED at time 0 (BUG_LOG B8). Only a status
+    with the next episode number, state FINISHED and time = horizon is accepted; otherwise poll, then reset again.
+    """
+    for attempt in range(1, attempts + 1):
+        expected = sim.status().episode_num + 1
+        status = sim.reset(**config)
+        deadline = time.monotonic() + wait_s
+        while time.monotonic() < deadline:
+            if (status.episode_num == expected and status.state.name == "FINISHED"
+                    and abs(status.time - HORIZON_H) < 1e-6):
+                return status, attempt
+            time.sleep(0.02)
+            status = sim.status()
+    raise RuntimeError(f"no finished episode after {attempts} resets (last: episode {status.episode_num}, "
+                       f"{status.state.name}, t={status.time})")
+
+
 def _run_one(row: dict) -> tuple[dict, pd.DataFrame]:
     """One simulation run: set seed and inputs, run to the horizon, return run summary + per-order table."""
     sim = _sim()
     sim.engine_settings.seed = int(row["seed"])  # sent to the model with every reset
     config = {k: int(row[k]) if k in INT_INPUTS else float(row[k]) for k in INPUTS}
     t0 = time.perf_counter()
-    status = sim.reset(**config)
+    status, attempts = _reset_and_wait(sim, config)
     wall = time.perf_counter() - t0
     obs = status.observation or {}
 
@@ -88,6 +110,7 @@ def _run_one(row: dict) -> tuple[dict, pd.DataFrame]:
         "n_shipped": len(shipped), "n_open": len(still_open),
         "util_machines": obs.get("util_machines"), "util_testbay": obs.get("util_testbay"),
         "util_crew": obs.get("util_crew"), "wall_s": round(wall, 3), "message": status.message,
+        "episode": status.episode_num, "reset_attempts": attempts,
     }
     return summary, orders
 

@@ -26,6 +26,10 @@ add an entry the same day a bug is found.
 8. **Before asking for a rebuild in the editor**, say exactly what changed and how to confirm the new version is loaded,
    because the editor keeps the old model in memory. (B7)
 
+9. **Never trust a status just because `reset()` returned it.** Accept a run only if `episode_num` = previous + 1,
+   state FINISHED and time = horizon (`_reset_and_wait` in `run_batch.py`). After every batch, check for runs with
+   identical outputs and compare a sample against a 1-worker batch: same seed and inputs must give identical output. (B8)
+
 ## Entries
 
 | ID | Date | Symptom | Root cause | Fix | Caught by | Prevention |
@@ -37,3 +41,4 @@ add an entry the same day a bug is found.
 | B5 | 2026-12-08 | `FileNotFoundError` in `getcwd` at exit | Alpyne changes the process-wide working folder while a model starts, and parallel starts raced | `_START_LOCK` around model start, then `chdir` back to the log folder | Smoke batch with 4 threads | Rule 7 |
 | B6 | 2026-12-08 | Regenerating the `.alp` gave different element IDs | Global ID counter in `build_alp.py` not reset between builds | Reset to `ID_BASE` at the start of `build()` | Writing the regeneration test | Rule 6 |
 | B7 | 2026-12-08 | Build error: "Type mismatch: cannot convert from long to Double" (RLExperiment), so the export failed | `root.source.count()` returns `long`; the generated observation code holds it in a `Double` | `(double) root.source.count()` | AnyLogic build (Problems view) | Rules 1, 8 |
+| B8 | 2026-12-20 | First full batch (4 workers): 8 runs were exact copies of another run's output on the same thread (e.g. 166 = 161), 1 run PAUSED at time 0 with no orders. Visible only as arrivals 4–10 sd from demand × 210 d; 2 of the 8 did not even show there | Race in Alpyne: `reset()` sends the configuration, then `lock()` waits for a ready state; the engine is still FINISHED from the previous run, so the wait can return the previous episode's status (or the new one PAUSED at t = 0) | `_reset_and_wait`: record `episode_num` before the reset, accept only episode + 1, FINISHED, t = horizon; poll, else reset again (3 attempts). Data regenerated | Load checks (arrival rate vs demand, duplicate outputs); a full 1-worker batch matched the 4-worker batch on 1,592/1,600 runs, differing exactly on the 8 | Rule 9 |
