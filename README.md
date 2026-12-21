@@ -88,7 +88,7 @@ flowchart LR
         end
         subgraph P4["4 · Deploy and query"]
             direction TB
-            CL["AWS App Runner<br/>public HTTPS URL"]
+            CL["AWS Lambda (eu-north-1)<br/>container image + Function URL<br/>Lambda Web Adapter"]
             U["planner · Streamlit UI · HTTP client"]
             U -->|request| CL
         end
@@ -101,7 +101,7 @@ flowchart LR
 | --- | --- |
 | **FastAPI** | web service around the model: takes the 9 inputs as JSON, checks them against the training ranges, returns the predicted p90 lead time |
 | **Docker** | one image with the service, the model file and the locked dependencies; runs the same locally and in the cloud |
-| **AWS App Runner** | managed hosting for the image: runs the container (uvicorn + FastAPI) behind a public HTTPS URL, no servers to manage |
+| **AWS Lambda + Lambda Web Adapter** | runs the same image serverless behind a public HTTPS Function URL: the Web Adapter passes Lambda's requests to uvicorn, so FastAPI is unchanged. Pay per request (near zero at this traffic); the first request after an idle period is slower (cold start) |
 
 AnyLogic is used **only offline**, to generate the training data. The serving container holds the trained model and
 Python, nothing from the simulation. That is what makes it a DES reduced-order surrogate: the planner gets the answer
