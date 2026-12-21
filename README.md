@@ -7,14 +7,54 @@ heavy-equipment job shop from its operating parameters in milliseconds, instead 
 
 ## Problem
 
-<!-- TODO: who uses it (capacity / operations planner), which decision it supports (what-if on demand, crew,
-breakdowns, buffers), why a surrogate (thousands of scenarios instantly), what p90 means for on-time delivery. -->
+A make-to-order shop builds heavy equipment: every order is machined, assembled by a shared crew of fitters, tested
+on a single test stand and shipped. When a customer asks *"when will my order ship?"*, the planner has to promise a
+date the shop will actually keep.
+
+**Who uses it:** the operations or capacity planner, and through an API, the sales team or the ERP system that quotes
+delivery dates.
+
+**What it predicts:** the **p90 lead time**, i.e. the number of days within which 90 % of orders ship (lead time =
+ship time − order arrival time). Quoting p90 instead of the average is the difference between keeping 9 promises out
+of 10 and breaking half of them: with a skewed lead-time distribution, the mean is a date half the customers miss.
+
+**Which decisions it supports:** the p90 depends on how the shop is running right now, described by 9 inputs:
+demand, product mix, breakdown behaviour of the CNC centres and of the test stand, changeover time, crew size and the
+buffer in front of the test stand. The planner asks what-if questions such as:
+
+- *Demand goes from 3 to 4 orders a day next quarter: what delivery time can we still promise?*
+- *The test stand now fails every 100 h instead of every 300 h: how much longer must the quote be?*
+- *Is one more fitter or one more buffer slot the cheaper way to bring the p90 back to where it was?*
+
+**Why a surrogate and not the simulation itself:** a discrete-event simulation (DES) answers these questions, but
+only with simulation software, a licence and someone who can run it. One answer also needs several replications
+(random seeds) of a long run, because a single run gives a noisy p90. The surrogate is a machine-learning model
+trained on 1,600 simulation runs: it returns the p90 in milliseconds through an HTTP API, with no simulation
+software, and warns when a request lies outside the range it was trained on. That makes thousands of what-if
+questions (a sweep over crew sizes, a quote for every incoming order) cheap.
+
+This model is deliberately small (one run takes about 0.2 s), so the whole training set can be generated on a
+laptop. The method is aimed at real plant models, where one run takes minutes to hours. Everything here is
+synthetic and generic: invented process times, no company data. It is a **DES reduced-order surrogate**, not a
+digital twin: it is not connected to a live shop.
 
 ## Data
 
 Synthetic, generated with an AnyLogic DES model of a 4-step job shop (machining, sub-assembly, test bay, ship).
 1,600 runs = 400 Latin-hypercube designs x 4 random seeds. Model spec, inputs and output format:
 [simulation/README.md](simulation/README.md). The data is committed, so AnyLogic is not needed to run anything here.
+
+### Data quality in simulation output
+
+Simulated data has no missing values or typing errors, but it has its own traps. Each one is handled in the EDA
+notebook before any model is trained:
+
+| Issue | Why it matters | How it is handled |
+| --- | --- | --- |
+| **Warm-up** | every run starts with an empty shop, so early orders flow through too fast and bias the p90 low | cut the first days, chosen from the data (Welch's method on the averaged lead-time curve) |
+| **Orders still open at the end** | orders in the shop at day 210 have no lead time yet; they are the slow ones, so dropping them biases the p90 low, most at high load | measured per run (`n_open`) and the p90 computed so open orders count as late; effect checked against load |
+| **Near-saturated designs** | close to full utilisation, the queue may not settle within 210 days, so the p90 depends on the run length | WIP trend per run; unstable designs flagged and handled explicitly |
+| **Seed noise** | 4 replications of each design differ by chance alone | spread between seeds = the noise floor: no model can beat it, and the model's error is compared against it |
 
 ## Architecture
 
@@ -48,7 +88,7 @@ flowchart LR
         end
         subgraph P4["4 · Deploy and query"]
             direction TB
-            CL["AWS serverless<br/>(App Runner / Lambda)"]
+            CL["AWS App Runner<br/>public HTTPS URL"]
             U["planner · Streamlit UI · HTTP client"]
             U -->|request| CL
         end
@@ -61,7 +101,7 @@ flowchart LR
 | --- | --- |
 | **FastAPI** | web service around the model: takes the 9 inputs as JSON, checks them against the training ranges, returns the predicted p90 lead time |
 | **Docker** | one image with the service, the model file and the locked dependencies; runs the same locally and in the cloud |
-| **AWS App Runner / Lambda** | managed hosting for the image: no servers to manage, pay per use |
+| **AWS App Runner** | managed hosting for the image: runs the container (uvicorn + FastAPI) behind a public HTTPS URL, no servers to manage |
 
 AnyLogic is used **only offline**, to generate the training data. The serving container holds the trained model and
 Python, nothing from the simulation. That is what makes it a DES reduced-order surrogate: the planner gets the answer
@@ -75,7 +115,8 @@ in milliseconds without simulation software.
 | `data/raw/` | simulation output: one row per run, one row per order |
 | `data/processed/` | one row per run: inputs + lead-time statistics |
 | `notebooks/` | EDA, model selection, tuning |
-| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs) |
+| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output) |
+| `docs/` | `data_contract.md`: columns and guarantees of the simulation output |
 | `tests/` | `pytest`: the committed model matches its generator |
 | `DECISIONS.md` | one dated line per design decision |
 | `BUG_LOG.md` | every defect found: root cause, fix, prevention rule |

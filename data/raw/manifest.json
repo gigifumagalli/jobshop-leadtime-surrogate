@@ -1,0 +1,42 @@
+{
+  "locked": {
+    "alp": "8846d2b06ce964d8bd429ceec62f7ae4b6242936fd44e3d05f254bc83badec21",
+    "run_table": "3bfb3f204e93e3f94730c09b4022982d9e169416d62927133c27355a9064a957"
+  },
+  "batches": [
+    {
+      "started": "2026-12-20T10:26:16+00:00",
+      "run_ids": [
+        0,
+        1599
+      ],
+      "workers": 4,
+      "n_todo": 1600,
+      "status": "done",
+      "provenance": {
+        "git_commit": "f0e63f1d9328be28452bfe3983a8369063c6c1dc",
+        "git_dirty": false,
+        "sha256": {
+          "generator": "71c347d48f14c3c1acb0059fd9d60c6a38ce87f1e6e560bc815525ce7bd6ca83",
+          "alp_template": "a02047ea790b3a13a51b06f0af1dbc32a14410ed3747bd05b593b28597b31789",
+          "alp": "8846d2b06ce964d8bd429ceec62f7ae4b6242936fd44e3d05f254bc83badec21",
+          "run_table": "3bfb3f204e93e3f94730c09b4022982d9e169416d62927133c27355a9064a957"
+        },
+        "model_zip": {
+          "file": "JobShop.zip",
+          "sha256": "c8d2888bca7205e48f26decde36d6007271627215b42c4b2471c113773e79e62"
+        },
+        "anylogic_version": "8.9.10.202609221911",
+        "alpyne_version": "1.2.1",
+        "python": "3.11.7",
+        "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+        "horizon_h": 5040.0
+      },
+      "finished": "2026-12-20T10:26:45+00:00",
+      "wall_s": 28.5,
+      "states_in_folder": {
+        "FINISHED": 1600
+      }
+    }
+  ]
+}
