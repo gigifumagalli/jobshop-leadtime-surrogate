@@ -16,7 +16,8 @@ delivery dates.
 
 **What it predicts:** the **p90 lead time**, i.e. the number of days within which 90 % of orders ship (lead time =
 ship time − order arrival time). Quoting p90 instead of the average is the difference between keeping 9 promises out
-of 10 and breaking half of them: with a skewed lead-time distribution, the mean is a date half the customers miss.
+of 10 and missing many of them: in the three example runs of the EDA notebook, promising the mean would make 34 % to
+51 % of the orders late.
 
 **Which decisions it supports:** the p90 depends on how the shop is running right now, described by 9 inputs:
 demand, product mix, breakdown behaviour of the CNC centres and of the test stand, changeover time, crew size and the
@@ -46,7 +47,7 @@ Synthetic, generated with an AnyLogic DES model of a 4-step job shop (machining,
 
 ### Data quality in simulation output
 
-Simulated data has no missing values or typing errors, but it has its own traps. Each one is handled in the EDA
+Simulated data has no typing errors, but four effects can bias the results. Each one is handled in the EDA
 notebook before any model is trained:
 
 | Issue | Why it matters | How it is handled |
