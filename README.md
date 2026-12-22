@@ -52,7 +52,7 @@ notebook before any model is trained:
 
 | Issue | Why it matters | How it is handled |
 | --- | --- | --- |
-| **Warm-up** | every run starts with an empty shop, so early orders flow through too fast and bias the p90 low | cut the first days, chosen from the data (Welch's method on the averaged lead-time curve) |
+| **Warm-up** | every run starts with an empty shop, so early orders flow through too fast and bias the p90 low | cut the first days, chosen from the data (Welch's method: average the number of orders in the shop over many runs, cut where the curve becomes flat) |
 | **Orders still open at the end** | orders in the shop at day 210 have no lead time yet; they are the slow ones, so dropping them biases the p90 low, most at high load | measured per run (`n_open`) and the p90 computed so open orders count as late; effect checked against load |
 | **Near-saturated designs** | close to full utilisation, the queue may not settle within 210 days, so the p90 depends on the run length | WIP trend per run; unstable designs flagged and handled explicitly |
 | **Seed noise** | 4 replications of each design differ by chance alone | spread between seeds = the noise floor: no model can beat it, and the model's error is compared against it |
