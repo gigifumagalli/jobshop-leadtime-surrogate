@@ -16,8 +16,7 @@ delivery dates.
 
 **What it predicts:** the **p90 lead time**, i.e. the number of days within which 90 % of orders ship (lead time =
 ship time − order arrival time). Quoting p90 instead of the average is the difference between keeping 9 promises out
-of 10 and missing many of them: in the three example runs of the EDA notebook, promising the mean would make 34 % to
-51 % of the orders late.
+of 10 and missing many of them: across the 1,600 simulation runs, promising the mean would make 43 % of the orders late.
 
 **Which decisions it supports:** the p90 depends on how the shop is running right now, described by 9 inputs:
 demand, product mix, breakdown behaviour of the CNC centres and of the test stand, changeover time, crew size and the
@@ -53,7 +52,7 @@ notebook before any model is trained:
 | Issue | Why it matters | How it is handled |
 | --- | --- | --- |
 | **Warm-up** | every run starts with an empty shop, so early orders flow through too fast and bias the p90 low | cut the first days, chosen from the data (Welch's method: average the number of orders in the shop over many runs, cut where the curve becomes flat) |
-| **Orders still open at the end** | orders in the shop at day 210 have no lead time yet; they are the slow ones, so dropping them biases the p90 low, most at high load | measured per run (`n_open`) and the p90 computed so open orders count as late; effect checked against load |
+| **Orders still open at the end** | orders in the shop at day 210 have no lead time yet. Two out of three arrived in the last 2 days (new, not slow), the others are really slow: ignoring them makes the p90 too low, counting them all as late makes it too high | Kaplan-Meier estimate of the p90: each open order counts only for the days it was observed; compared with the two simpler rules |
 | **Near-saturated designs** | close to full utilisation, the queue may not settle within 210 days, so the p90 depends on the run length | WIP trend per run; unstable designs flagged and handled explicitly |
 | **Seed noise** | 4 replications of each design differ by chance alone | spread between seeds = the noise floor: no model can beat it, and the model's error is compared against it |
 
