@@ -2,7 +2,7 @@
 
 Writes two files to simulation/design/:
 - design_table.csv: 400 design points (design_id + 9 inputs + nominal utilisations), Latin hypercube,
-  restricted to the stable region (bottleneck utilisation <= RHO_MAX)
+  restricted to a nominal bottleneck utilisation <= RHO_MAX (too low for small crews: see load_study.py)
 - run_table.csv: 1,600 runs = 400 designs x 4 seeds. AnyLogic sweeps run_id and reads that row on startup.
   run_id = seed_idx * 400 + design_id, so batch k (run_id 400k..400k+399) is one full pass over all designs.
 

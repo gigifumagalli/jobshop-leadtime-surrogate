@@ -58,3 +58,14 @@ notebook, from the data.
 - Measured utilisation tracks the nominal `rho_*` (correlation 0.985–0.991); single runs differ by up to ~0.1
   because of random demand and breakdowns. A gap much larger than that is a symptom of B8 (in the faulty first
   batch it reached 0.5).
+
+## Load study (`data/load_study/`)
+
+Written by `scripts/load_study.py`, used in section 4 of the EDA notebook. Not training data.
+
+| File | Grain | Columns |
+| --- | --- | --- |
+| `shop_limits.csv` | one row per design and seed (400 × 4) | `design_id`, `seed_idx`, `limit_per_day`: orders shipped per day from day 30 to day 390 when the shop receives 10 orders per day |
+| `long_runs.csv` | one row per run and 180-day period (596 runs × 6 periods) | `run_id`, `design_id`, `seed_idx`, `from_day`, `to_day`, `p90_days` (Kaplan-Meier, orders arriving in the period), `arrived_per_day`, `shipped_per_day` |
+
+The script stops with an error if any run is missing. The raw orders of these runs are not committed.

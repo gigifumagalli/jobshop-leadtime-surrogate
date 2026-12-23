@@ -61,9 +61,10 @@ The process times above are mirrored in `scripts/generate_design.py` (nominal ut
 | `crew_size` | 3 - 8 | shared crew |
 | `testbay_buffer` | 1 - 6 | buffer slots before the test bay |
 
-The design is a Latin hypercube, kept to the **stable region**: designs whose back-of-envelope bottleneck
+The design is a Latin hypercube, meant to stay in the **stable region**: designs whose back-of-envelope bottleneck
 utilisation is above 0.95 are dropped, because there the queue never settles and lead time would depend on the run
-length. 400 designs x 4 seeds = 1,600 runs, `run_id = seed_idx * 400 + design_id`. Each run's random seed is in
+length. The load study below shows that the formula is too low for crews of 3-4 fitters, so 6 designs are overloaded
+and 12 more are above 95 % real load; the EDA notebook leaves these 18 out of the training data. 400 designs x 4 seeds = 1,600 runs, `run_id = seed_idx * 400 + design_id`. Each run's random seed is in
 `run_table.csv`, so any run can be reproduced exactly.
 
 ## Output
@@ -97,6 +98,17 @@ computed from the raw per-order output or an independent counter, so none is tru
 The batch runner was also checked: 20 runs on 4 threads reproduce an earlier, separate batch order by order.
 `tests/test_model_generator.py` checks that regenerating the model reproduces the committed `.alp` exactly.
 
+## Load study: how full can a shop get?
+
+`scripts/load_study.py` runs two extra experiments on the same model and writes two small tables to `data/load_study/`:
+
+| Experiment | Setting | Result |
+| --- | --- | --- |
+| Flood | all 400 designs, 10 orders per day, 4 seeds, 390 days | limit of each shop = orders shipped per day after day 30; real load = demand / limit |
+| Long runs | the 149 designs above 75 % load (formula or real), normal demand, 4 seeds, 1,260 days | p90 per 180-day period: later periods 3-7 % higher up to 95 % real load, 32 % higher at 95-100 %, growing without end above 100 % |
+
+The analysis is in `notebooks/01_eda.ipynb`, section 4.
+
 ## Rebuilding the data
 
 ```bash
@@ -105,6 +117,7 @@ python3 simulation/model/build_alp.py                       # 1. generate the mo
 #    right-click the model > Export > Reinforcement Learning > JobShop.zip
 uv run --group sim python scripts/verify_model.py --model path/to/JobShop.zip            # 3. verify (exit 1 on FAIL)
 uv run --group sim python scripts/run_batch.py --model path/to/JobShop.zip --workers 4   # 4. run all 1,600
+uv run --group sim python scripts/load_study.py --model path/to/JobShop.zip --work /tmp/load_study   # 5. load study
 ```
 
 Needs Java on the PATH (tested with OpenJDK 21) and AnyLogic PLE 8.9.10 for step 2.

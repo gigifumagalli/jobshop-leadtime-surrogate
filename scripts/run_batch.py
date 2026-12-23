@@ -16,6 +16,7 @@ Writes to --out (default data/raw/):
 Usage:
   uv run --group sim python scripts/run_batch.py --model "path/to/JobShop.zip" --workers 4
   uv run --group sim python scripts/run_batch.py --model ... --first 0 --last 19 --out /tmp/smoke   # smoke test
+  --run-table and --horizon-days run another experiment on the same model (used by scripts/load_study.py)
 """
 
 import argparse
@@ -37,7 +38,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RUN_TABLE = ROOT / "simulation" / "design" / "run_table.csv"
-HORIZON_H = 5040.0  # 210 days; the warm-up cut is chosen later, in the notebook
+HORIZON_H = 5040.0  # 210 days (--horizon-days changes it); the warm-up cut is chosen later, in the notebook
 INPUTS = ["demand_per_day", "share_large", "machining_mtbf_h", "machining_mttr_h", "testbay_mtbf_h",
           "testbay_mttr_h", "changeover_h", "crew_size", "testbay_buffer"]
 INT_INPUTS = {"crew_size", "testbay_buffer"}
@@ -66,6 +67,20 @@ def _sim():
     return _local.sim
 
 
+def _try(request):
+    """Result of an Alpyne request, or None if the model answered with an HTTP error.
+
+    Asking for the status while a run is still going can fail with "500 Server Error" (BUG_LOG B9). It only means
+    "not ready yet": the caller asks again until its deadline.
+    """
+    from requests.exceptions import HTTPError
+
+    try:
+        return request()
+    except HTTPError:
+        return None
+
+
 def _reset_and_wait(sim, config: dict, attempts: int = 3, wait_s: float = 120.0):
     """Reset the model and return the status of THIS episode, finished at the horizon.
 
@@ -76,16 +91,16 @@ def _reset_and_wait(sim, config: dict, attempts: int = 3, wait_s: float = 120.0)
     """
     for attempt in range(1, attempts + 1):
         expected = sim.status().episode_num + 1
-        status = sim.reset(**config)
+        status = _try(lambda: sim.reset(**config))
         deadline = time.monotonic() + wait_s
         while time.monotonic() < deadline:
-            if (status.episode_num == expected and status.state.name == "FINISHED"
+            if (status is not None and status.episode_num == expected and status.state.name == "FINISHED"
                     and abs(status.time - HORIZON_H) < 1e-6):
                 return status, attempt
             time.sleep(0.02)
-            status = sim.status()
-    raise RuntimeError(f"no finished episode after {attempts} resets (last: episode {status.episode_num}, "
-                       f"{status.state.name}, t={status.time})")
+            status = _try(sim.status)
+    last = "no status" if status is None else f"episode {status.episode_num}, {status.state.name}, t={status.time}"
+    raise RuntimeError(f"no finished episode after {attempts} resets (last: {last})")
 
 
 def _run_one(row: dict) -> tuple[dict, pd.DataFrame]:
@@ -155,15 +170,20 @@ def _now() -> str:
 
 
 def main() -> None:
+    global HORIZON_H, _MODEL_ZIP, _LOG_DIR
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", required=True, help="exported RL experiment zip")
     parser.add_argument("--first", type=int, default=0, help="first run_id (inclusive)")
     parser.add_argument("--last", type=int, default=None, help="last run_id (inclusive); default: all")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "raw")
+    parser.add_argument("--run-table", type=Path, default=RUN_TABLE, help="one row per run: inputs and seed")
+    parser.add_argument("--horizon-days", type=float, default=HORIZON_H / 24, help="length of each run")
     args = parser.parse_args()
 
-    runs = pd.read_csv(RUN_TABLE)
+    HORIZON_H = args.horizon_days * 24
+    TRACKED["run_table"] = args.run_table.resolve()
+    runs = pd.read_csv(args.run_table)
     last = runs["run_id"].max() if args.last is None else args.last
     todo = runs[runs["run_id"].between(args.first, last)]
 
@@ -182,7 +202,6 @@ def main() -> None:
         todo = todo[~todo["run_id"].isin(done)]
     print(f"{len(todo)} runs to do (run_id {args.first}..{last}), {args.workers} workers")
 
-    global _MODEL_ZIP, _LOG_DIR
     _MODEL_ZIP = str(Path(args.model).resolve())
     runs_path, orders_path = runs_path.resolve(), orders_path.resolve()
     log_dir = args.out.resolve() / "logs"
@@ -208,7 +227,11 @@ def main() -> None:
             if k % 50 == 0 or k == len(todo):
                 print(f"  {k}/{len(todo)} runs, {time.perf_counter() - t_start:.0f} s")
 
-    states = pd.read_csv(runs_path)["state"].value_counts().to_dict() if runs_path.exists() else {}
+    written = pd.read_csv(runs_path) if runs_path.exists() else pd.DataFrame({"run_id": [], "state": []})
+    states = written["state"].value_counts().to_dict()
+    missing = set(runs.loc[runs["run_id"].between(args.first, last), "run_id"]) - set(written["run_id"])
+    if missing:  # an incomplete batch must never look finished
+        raise SystemExit(f"{len(missing)} runs missing, first ones: {sorted(missing)[:10]}; run the same command again")
     batch.update(finished=_now(), wall_s=round(time.perf_counter() - t_start, 1), status="done",
                  states_in_folder=states)
     manifest_path.write_text(json.dumps(manifest, indent=2))

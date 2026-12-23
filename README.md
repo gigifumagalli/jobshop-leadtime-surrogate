@@ -43,6 +43,7 @@ digital twin: it is not connected to a live shop.
 Synthetic, generated with an AnyLogic DES model of a 4-step job shop (machining, sub-assembly, test bay, ship).
 1,600 runs = 400 Latin-hypercube designs x 4 random seeds. Model spec, inputs and output format:
 [simulation/README.md](simulation/README.md). The data is committed, so AnyLogic is not needed to run anything here.
+The model is trained on the 1,528 runs of the 382 designs that are not too full (see the table below).
 
 ### Data quality in simulation output
 
@@ -53,7 +54,7 @@ notebook before any model is trained:
 | --- | --- | --- |
 | **Warm-up** | every run starts with an empty shop, so early orders flow through too fast and bias the p90 low | cut the first days, chosen from the data (Welch's method: average the number of orders in the shop over many runs, cut where the curve becomes flat) |
 | **Orders still open at the end** | orders in the shop at day 210 have no lead time yet. Two out of three arrived in the last 2 days (new, not slow), the others are really slow: ignoring them makes the p90 too low, counting them all as late makes it too high | Kaplan-Meier estimate of the p90: each open order counts only for the days it was observed; compared with the two simpler rules |
-| **Near-saturated designs** | close to full utilisation, the queue may not settle within 210 days, so the p90 depends on the run length | WIP trend per run; unstable designs flagged and handled explicitly |
+| **Shops that are too full** | close to their limit, shops need longer than 210 days to settle; above it the queue grows without end and no p90 exists. The load formula used to design the experiment is too low for crews of 3-4 fitters (up to 16 points), so some overloaded shops got through | real limit of every shop measured in a separate experiment (`scripts/load_study.py`); the 18 designs above 95 % real load are left out of the training data |
 | **Seed noise** | 4 replications of each design differ by chance alone | spread between seeds = the noise floor: no model can beat it, and the model's error is compared against it |
 
 ## Architecture
@@ -71,7 +72,7 @@ flowchart LR
         end
         subgraph P2["2 · Train the surrogate"]
             direction TB
-            F["warm-up cut →<br/>log(p90) target + utilisation features"]
+            F["drop designs above 95 % real load →<br/>warm-up cut →<br/>log(p90) target + utilisation features"]
             CV["GroupKFold CV by design point<br/>Ridge / RF / XGBoost / LightGBM<br/>vs seed-noise floor"]
             M["model file<br/>+ training input ranges"]
             F --> CV --> M
@@ -82,7 +83,7 @@ flowchart LR
         direction TB
         subgraph P3["3 · Package the API"]
             direction TB
-            API["FastAPI · POST /predict<br/>9 inputs → range (OOD) check →<br/>p90 lead time in hours + OOD warning"]
+            API["FastAPI · POST /predict<br/>9 inputs → load + range (OOD) checks →<br/>p90 lead time, warning, or no date if too full"]
             DK["Docker image"]
             API --> DK
         end
@@ -99,7 +100,7 @@ flowchart LR
 
 | Piece | Role |
 | --- | --- |
-| **FastAPI** | web service around the model: takes the 9 inputs as JSON, checks them against the training ranges, returns the predicted p90 lead time |
+| **FastAPI** | web service around the model: takes the 9 inputs as JSON, checks them against the training ranges and the estimated load of the shop, returns the predicted p90 lead time (with a warning from 90 % load, no date above 95 %) |
 | **Docker** | one image with the service, the model file and the locked dependencies; runs the same locally and in the cloud |
 | **AWS Lambda + Lambda Web Adapter** | runs the same image serverless behind a public HTTPS Function URL: the Web Adapter passes Lambda's requests to uvicorn, so FastAPI is unchanged. Pay per request (near zero at this traffic); the first request after an idle period is slower (cold start) |
 
@@ -113,9 +114,10 @@ in milliseconds without simulation software.
 | --- | --- |
 | `simulation/` | model spec, experiment design (`design/`), AnyLogic model generated as code (`model/`), screenshots |
 | `data/raw/` | simulation output: one row per run, one row per order |
+| `data/load_study/` | measured limit of every shop, and p90 over time in runs of 1,260 days |
 | `data/processed/` | one row per run: inputs + lead-time statistics |
 | `notebooks/` | EDA, model selection, tuning |
-| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output) |
+| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get) |
 | `docs/` | `data_contract.md`: columns and guarantees of the simulation output |
 | `tests/` | `pytest`: the committed model matches its generator |
 | `DECISIONS.md` | one dated line per design decision |
