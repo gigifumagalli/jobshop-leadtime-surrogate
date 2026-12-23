@@ -29,11 +29,11 @@ buffer in front of the test stand. The planner asks what-if questions such as:
 **Why a surrogate and not the simulation itself:** a discrete-event simulation (DES) answers these questions, but
 only with simulation software, a licence and someone who can run it. One answer also needs several replications
 (random seeds) of a long run, because a single run gives a noisy p90. The surrogate is a machine-learning model
-trained on 1,600 simulation runs: it returns the p90 in milliseconds through an HTTP API, with no simulation
+built from these simulation runs: it returns the p90 in milliseconds through an HTTP API, with no simulation
 software, and warns when a request lies outside the range it was trained on. That makes thousands of what-if
 questions (a sweep over crew sizes, a quote for every incoming order) cheap.
 
-This model is deliberately small (one run takes about 0.2 s), so the whole training set can be generated on a
+This model is deliberately small (one run takes about 0.1 s), so the whole training set can be generated on a
 laptop. The method is aimed at real plant models, where one run takes minutes to hours. Everything here is
 synthetic and generic: invented process times, no company data. It is a **DES reduced-order surrogate**, not a
 digital twin: it is not connected to a live shop.
@@ -45,7 +45,7 @@ Synthetic, generated with an AnyLogic DES model of a 4-step job shop (machining,
 repetitions: with 9 inputs, the model needs to see many different shops. 4 seeds per shop, put together over all shops,
 show how large chance is. The split is a compromise, not a calculated optimum (EDA notebook, section 6). Model spec, inputs and output format:
 [simulation/README.md](simulation/README.md). The data is committed, so AnyLogic is not needed to run anything here.
-The model is trained on the 1,528 runs of the 382 designs that are not too full (see the table below).
+The 1,528 runs of the 382 designs that are not too full are used for training and testing (see the table below).
 
 ### Data quality in simulation output
 
@@ -117,10 +117,10 @@ in milliseconds without simulation software.
 | `simulation/` | model spec, experiment design (`design/`), AnyLogic model generated as code (`model/`), screenshots |
 | `data/raw/` | simulation output: one row per run, one row per order |
 | `data/load_study/` | measured limit of every shop, and p90 over time in runs of 1,260 days |
-| `data/processed/` | one row per run: inputs + lead-time statistics |
+| `data/processed/` | `training_table.csv`, written by the EDA notebook: one row per run with the inputs, the loads and the p90 |
 | `notebooks/` | EDA, model selection, tuning |
 | `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get) |
-| `docs/` | `data_contract.md`: columns and guarantees of the simulation output |
+| `docs/` | `data_contract.md`: columns and guarantees of the simulation output, the load study and the training table |
 | `tests/` | `pytest`: the committed model matches its generator |
 | `DECISIONS.md` | one dated line per design decision |
 | `BUG_LOG.md` | every defect found: root cause, fix, prevention rule |

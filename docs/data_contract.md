@@ -1,6 +1,6 @@
-# Data contract: simulation output (`data/raw/`)
+# Data contract: simulation output, load study and training table
 
-What `scripts/run_batch.py` writes and what every later step may rely on. `scripts/check_data.py` checks it; run it
+The first sections describe `data/raw/`: what `scripts/run_batch.py` writes and what every later step may rely on. `scripts/check_data.py` checks it; run it
 after every batch and before any analysis (`BUG_LOG.md` rule 9).
 
 ## Files
@@ -53,8 +53,9 @@ notebook, from the data.
 
 ## Known properties (not errors)
 
-- Open orders grow with load: median 4 per run, maximum ~130 (≈14 % of a run's orders). They are the slowest
-  orders, so how they enter the p90 is a modelling decision, made in the EDA notebook.
+- Open orders grow with load: median 4 per run, maximum ~130 (≈14 % of a run's orders). Two out of
+  three arrived in the last 2 days (new, not slow), the others are really slow. The EDA notebook (section 3) counts them
+  with a Kaplan-Meier estimate of the p90.
 - Measured utilisation tracks the nominal `rho_*` (correlation 0.985–0.991); single runs differ by up to ~0.1
   because of random demand and breakdowns. A gap much larger than that is a symptom of B8 (in the faulty first
   batch it reached 0.5).
@@ -69,3 +70,28 @@ Written by `scripts/load_study.py`, used in section 4 of the EDA notebook. Not t
 | `long_runs.csv` | one row per run and 180-day period (596 runs × 6 periods) | `run_id`, `design_id`, `seed_idx`, `from_day`, `to_day`, `p90_days` (Kaplan-Meier, orders arriving in the period), `arrived_per_day`, `shipped_per_day` |
 
 The script stops with an error if any run is missing. The raw orders of these runs are not committed.
+
+## Training table (`data/processed/training_table.csv`)
+
+Written by `notebooks/01_eda.ipynb` (section 8), one row per run: 1,528 rows = 382 designs × 4 seeds. The lead-time
+model starts from this file. The second model, which recognises shops that are too full, uses the measured limits of all
+400 designs instead (`data/load_study/shop_limits.csv`).
+
+| Column | Use | Meaning |
+| --- | --- | --- |
+| `run_id`, `seed_idx` | key | the run in the raw data; never an input |
+| `design_id` | grouping | keeps the 4 runs of a design together when the data is split; never an input |
+| `demand_per_day` | input | orders arriving per day, on average |
+| `share_large` | input | share of large orders (0-1) |
+| `machining_mtbf_h`, `machining_mttr_h` | input | CNC machines: average hours between breakdowns, average repair hours |
+| `testbay_mtbf_h`, `testbay_mttr_h` | input | test stand: average hours between breakdowns, average repair hours |
+| `changeover_h` | input | hours to set up a machine for another product family |
+| `crew_size` | input | number of fitters |
+| `testbay_buffer` | input | waiting places in front of the test stand |
+| `load_machining`, `load_testbay`, `load_crew` | candidate input | calculated load of each resource (0-1): `rho_machining`, `rho_testbay`, `rho_crew · crew_size / (crew_size − share_large)` |
+| `load_corrected` | input | highest of the three loads. The `rho_*` come from `nominal_utilisation` in `scripts/generate_design.py`; training and prediction service must use the same code |
+| `real_load` | reporting only | demand / measured limit (mean of 4 seeds); **never an input**, it does not exist for a new shop |
+| `p90_days` | target | Kaplan-Meier p90 of the orders arriving after day 30, in days; the training code takes the logarithm |
+
+Left out: the 18 designs with `real_load` above 0.95. The notebook checks the file after saving it and stops if a check fails.
+Training code must select its inputs from an explicit list, so that `real_load` can never slip in.
