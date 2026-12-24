@@ -56,7 +56,7 @@ notebook before any model is trained:
 | --- | --- | --- |
 | **Warm-up** | every run starts with an empty shop, so early orders flow through too fast and bias the p90 low | cut the first days, chosen from the data (Welch's method: average the number of orders in the shop over many runs, cut where the curve becomes flat) |
 | **Orders still open at the end** | orders in the shop at day 210 have no lead time yet. Two out of three arrived in the last 2 days (new, not slow), the others are really slow: ignoring them makes the p90 too low, counting them all as late makes it too high | Kaplan-Meier estimate of the p90: each open order counts only for the days it was observed; compared with the two simpler rules |
-| **Shops that are too full** | close to their limit, shops need longer than 210 days to settle; above it the queue grows without end and no p90 exists. The load formula used to design the experiment is too low for crews of 3-4 fitters (up to 16 points), so some overloaded shops got through | real limit of every shop measured in a separate experiment (`scripts/load_study.py`); the 18 designs above 95 % real load are left out of the training data |
+| **Shops that are too full** | close to their limit, shops need longer than 210 days to settle; above it the queue grows without end and no p90 exists. The load formula used to design the experiment is too low for crews of 3-4 fitters (up to 16 points), so some overloaded shops got through. Cause: the fitters are one team for assembly and the test stand, so they are busy only 85-90 % of the time even in a full shop (`scripts/fitter_study.py`) | real limit of every shop measured in a separate experiment (`scripts/load_study.py`); the 18 designs above 95 % real load are left out of the training data |
 | **Seed noise** | 4 replications of each design differ by chance alone | spread between seeds = the noise floor, about 16 % (6 % in quiet shops, 27 % in busy ones): the lowest error any model can reach when it is tested on single runs. The test shops will also be simulated with 20 seeds, so that the model can be compared with a more precise value |
 
 ## Architecture
@@ -116,10 +116,10 @@ in milliseconds without simulation software.
 | --- | --- |
 | `simulation/` | model spec, experiment design (`design/`), AnyLogic model generated as code (`model/`), screenshots |
 | `data/raw/` | simulation output: one row per run, one row per order |
-| `data/load_study/` | measured limit of every shop, and p90 over time in runs of 1,260 days |
+| `data/load_study/` | measured limit of every shop, p90 over time in runs of 1,260 days, and the time that small crews lose |
 | `data/processed/` | `training_table.csv`, written by the EDA notebook: one row per run with the inputs, the loads and the p90 |
 | `notebooks/` | EDA, model selection, tuning |
-| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get) |
+| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `fitter_study.py` (why small crews lose capacity) |
 | `docs/` | `data_contract.md`: columns and guarantees of the simulation output, the load study and the training table |
 | `tests/` | `pytest`: the committed model matches its generator |
 | `DECISIONS.md` | one dated line per design decision |

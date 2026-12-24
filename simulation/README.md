@@ -47,7 +47,8 @@ conveyors, cranes or AGVs. Process Modeling Library runs reach the full horizon 
 data, not here.
 
 The process times above are mirrored in `scripts/generate_design.py` (nominal utilisation) and
-`model/build_alp.py` (the model). Change all three places or none.
+`model/build_alp.py` (the model). Change all three places or none. `scripts/fitter_study.py` takes the times from
+`generate_design.py`, but has its own copy of the 4 bays and of the spread of the times (0.8 and 1.5).
 
 ## Inputs (one row of `design/run_table.csv` per run)
 
@@ -107,6 +108,11 @@ The batch runner was also checked: 20 runs on 4 threads reproduce an earlier, se
 | Flood | all 400 designs, 10 orders per day, 4 seeds, 390 days | limit of each shop = orders shipped per day after day 30; real load = demand / limit |
 | Long runs | the 149 designs above 75 % load (formula or real), normal demand, 4 seeds, 1,260 days | p90 per 180-day period: later periods 3-7 % higher up to 95 % real load, 32 % higher at 95-100 %, growing without end above 100 % |
 
+`scripts/fitter_study.py` explains why crews of 3-4 ship less than the formula expects: a small Python copy of the shop follows
+every fitter over time (its rule for handing out fitters was chosen to match the limits above; the number of orders in the shop at
+normal demand is an independent check: exact on average with 6 or more fitters, 10-13 % too high with 3-4), and with `--model` the most overloaded design is flooded again in
+AnyLogic with 3 to 6 fitters.
+
 The analysis is in `notebooks/01_eda.ipynb`, section 4.
 
 ## Rebuilding the data
@@ -118,6 +124,7 @@ python3 simulation/model/build_alp.py                       # 1. generate the mo
 uv run --group sim python scripts/verify_model.py --model path/to/JobShop.zip            # 3. verify (exit 1 on FAIL)
 uv run --group sim python scripts/run_batch.py --model path/to/JobShop.zip --workers 4   # 4. run all 1,600
 uv run --group sim python scripts/load_study.py --model path/to/JobShop.zip --work /tmp/load_study   # 5. load study
+uv run --group sim python scripts/fitter_study.py --model path/to/JobShop.zip --work /tmp/fitter_study   # 6. fitter study
 ```
 
 Needs Java on the PATH (tested with OpenJDK 21) and AnyLogic PLE 8.9.10 for step 2.

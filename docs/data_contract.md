@@ -62,14 +62,17 @@ notebook, from the data.
 
 ## Load study (`data/load_study/`)
 
-Written by `scripts/load_study.py`, used in section 4 of the EDA notebook. Not training data.
+Written by `scripts/load_study.py` (first two files) and `scripts/fitter_study.py` (the others), used in section 4 of the EDA notebook. Not training data.
 
 | File | Grain | Columns |
 | --- | --- | --- |
 | `shop_limits.csv` | one row per design and seed (400 × 4) | `design_id`, `seed_idx`, `limit_per_day`: orders shipped per day from day 30 to day 390 when the shop receives 10 orders per day |
 | `long_runs.csv` | one row per run and 180-day period (596 runs × 6 periods) | `run_id`, `design_id`, `seed_idx`, `from_day`, `to_day`, `p90_days` (Kaplan-Meier, orders arriving in the period), `arrived_per_day`, `shipped_per_day` |
+| `fitter_copy.csv` | one row per design (400) | `limit_copy`: limit in the Python copy of the shop; `limit_stand_first`, `limit_overtake`, `limit_both`: limits with changed rules; `limit_assembly_first`, `limit_early_test` (each also with `_overtake`) and `stand_waits_*`: two other rules for handing out fitters (all these only for crews of 3-4). Shares of time (0-1) in the flood test: `fitters_busy`, `free_bays_blocked`, `free_large_order`, `free_no_work` (these four add up to 1), `stand_waits`, `large_waits`. `in_shop_*`: average number of orders in the shop from day 30 to 210 at normal demand, with each of the four rules (crews of 5-8: only `in_shop_copy`) |
+| `fitters_over_time.csv` | one row per crew size and week, design 162 | `design_id`, `fitters`, `day` (middle of the week), `orders_in_shop`, `fitters_busy`: average of 20 runs of the Python copy |
+| `crew_limits.csv` | one row per crew size and seed (4 × 4), design 162 | `design_id`, `fitters`, `seed_idx`, `limit_per_day`: measured in AnyLogic like `shop_limits.csv` |
 
-The script stops with an error if any run is missing. The raw orders of these runs are not committed.
+The scripts stop with an error if any AnyLogic run is missing. The raw orders of these runs are not committed.
 
 ## Training table (`data/processed/training_table.csv`)
 
