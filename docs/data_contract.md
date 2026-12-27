@@ -98,3 +98,13 @@ model starts from this file. The second model, which recognises shops that are t
 
 Left out: the 18 designs with `real_load` above 0.95. The notebook checks the file after saving it and stops if a check fails.
 Training code must select its inputs from an explicit list, so that `real_load` can never slip in.
+
+## Split of the shops and test runs
+
+| File | Grain | Columns |
+| --- | --- | --- |
+| `data/processed/shop_split.csv` | one row per shop (382) | `design_id`, `group`: `training` (291), `test` (73) or `high demand` (18, 4 or more orders per day). Written by `notebooks/02_model_selection.ipynb`, section 1 |
+| `data/test_runs/test_p90.csv` | one row per run (91 shops × 20 seeds) | `design_id`, `seed_idx` (0-19), `p90_days`: same calculation as in the training table. Written by `scripts/test_runs.py` for the shops that are not `training`. Seeds 0-3 repeat the runs of `data/raw/` and must give the same p90 |
+
+**The test and high-demand shops are never used to choose a model, an input or a setting.** If the split changes, run
+`scripts/test_runs.py` again: the notebook stops if the shops in the two files differ.
