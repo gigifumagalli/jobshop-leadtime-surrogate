@@ -15,6 +15,10 @@ import numpy as np
 import pandas as pd
 from scipy.stats import qmc
 
+# The load formula and the constants of the model live in the package, so that training and service use the same code
+from jobshop_surrogate.features import (  # noqa: F401  (also imported from here by the other scripts)
+    MACHINING_H, N_MACHINES, SUBASSY_CREW, SUBASSY_H, TEST_H, nominal_utilisation)
+
 N_DESIGNS = 400
 N_SEEDS = 4
 N_CANDIDATES = 4000  # oversampled Latin hypercube, filtered down to N_DESIGNS stable points
@@ -35,16 +39,6 @@ INPUTS = {
     "testbay_buffer": (1, 6, True),
 }
 
-# Fixed model constants: these MUST match the AnyLogic model (see simulation/README.md)
-MACHINING_H = {"A": 6.0, "B": 8.0, "C": 12.0}  # A = small, B = medium, C = large unit
-SUBASSY_H = {"A": 8.0, "B": 10.0, "C": 15.0}
-SUBASSY_CREW = {"A": 1, "B": 1, "C": 2}
-TEST_H = {"A": 3.5, "B": 4.5, "C": 6.5}  # the test also holds 1 crew member
-# Process times above were chosen so the nominal bottleneck moves between all three resources
-# across the design (about 194 machining / 145 test bay / 61 crew out of 400)
-N_MACHINES = 2
-TRI_MEAN_FACTOR = (0.8 + 1.0 + 1.5) / 3  # mean of triangular(0.8m, m, 1.5m), as a multiple of m
-
 
 def sample_candidates(n: int, seed: int) -> pd.DataFrame:
     """Latin hypercube sample of the input space, scaled to each input's range."""
@@ -57,29 +51,6 @@ def sample_candidates(n: int, seed: int) -> pd.DataFrame:
         else:
             cols[name] = low + unit[:, j] * (high - low)
     return pd.DataFrame(cols)
-
-
-def nominal_utilisation(df: pd.DataFrame) -> pd.DataFrame:
-    """Back-of-envelope utilisation of each resource (rate in x mean work / capacity)."""
-    p_large = df["share_large"]
-    p = {"A": (1 - p_large) / 2, "B": (1 - p_large) / 2, "C": p_large}
-    orders_per_h = df["demand_per_day"] / 24
-
-    def mean_hours(times: dict) -> pd.Series:
-        return TRI_MEAN_FACTOR * sum(p[f] * times[f] for f in p)
-
-    # Chance that the next order on a machine is a different family, which triggers a changeover
-    p_change = 1 - sum(p[f] ** 2 for f in p)
-    avail_mach = df["machining_mtbf_h"] / (df["machining_mtbf_h"] + df["machining_mttr_h"])
-    avail_test = df["testbay_mtbf_h"] / (df["testbay_mtbf_h"] + df["testbay_mttr_h"])
-
-    subassy_crew_h = TRI_MEAN_FACTOR * sum(p[f] * SUBASSY_H[f] * SUBASSY_CREW[f] for f in p)
-    return pd.DataFrame({
-        "rho_machining": orders_per_h * (mean_hours(MACHINING_H) + p_change * df["changeover_h"])
-        / (N_MACHINES * avail_mach),
-        "rho_testbay": orders_per_h * mean_hours(TEST_H) / avail_test,
-        "rho_crew": orders_per_h * (subassy_crew_h + mean_hours(TEST_H)) / df["crew_size"],
-    })
 
 
 def main() -> None:

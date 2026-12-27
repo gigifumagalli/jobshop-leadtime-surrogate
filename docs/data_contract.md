@@ -92,7 +92,7 @@ model starts from this file. The second model, which recognises shops that are t
 | `crew_size` | input | number of fitters |
 | `testbay_buffer` | input | waiting places in front of the test stand |
 | `load_machining`, `load_testbay`, `load_crew` | candidate input | calculated load of each resource (0-1): `rho_machining`, `rho_testbay`, `rho_crew · crew_size / (crew_size − share_large)` |
-| `load_corrected` | input | highest of the three loads. The `rho_*` come from `nominal_utilisation` in `scripts/generate_design.py`; training and prediction service must use the same code |
+| `load_corrected` | input | highest of the three loads. The `rho_*` come from `nominal_utilisation` in `src/jobshop_surrogate/features.py`; training and prediction service must use the same code |
 | `real_load` | reporting only | demand / measured limit (mean of 4 seeds); **never an input**, it does not exist for a new shop |
 | `p90_days` | target | Kaplan-Meier p90 of the orders arriving after day 30, in days; the training code takes the logarithm |
 

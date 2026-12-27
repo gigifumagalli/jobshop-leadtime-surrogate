@@ -46,7 +46,7 @@ conveyors, cranes or AGVs. Process Modeling Library runs reach the full horizon 
 **Time:** model time unit = hours. Horizon = 210 days (5,040 h). The warm-up cut is chosen in the notebook from the
 data, not here.
 
-The process times above are mirrored in `scripts/generate_design.py` (nominal utilisation) and
+The process times above are mirrored in `src/jobshop_surrogate/features.py` (nominal utilisation) and
 `model/build_alp.py` (the model). Change all three places or none. `scripts/fitter_study.py` takes the times from
 `generate_design.py`, but has its own copy of the 4 bays and of the spread of the times (0.8 and 1.5).
 
