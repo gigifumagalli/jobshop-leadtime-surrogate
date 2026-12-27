@@ -1,0 +1,12 @@
+# Only pyproject.toml, uv.lock, .python-version, src/ and models/ are needed in the image
+.venv/
+.git/
+_review/
+data/
+docs/
+images/
+notebooks/
+scripts/
+simulation/
+tests/
+**/__pycache__/

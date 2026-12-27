@@ -24,13 +24,16 @@ buffer in front of the test stand. The planner asks what-if questions such as:
 
 - *Demand goes from 3 to 4 orders a day next quarter: what delivery time can we still promise?*
 - *The test stand now fails every 100 h instead of every 300 h: how much longer must the quote be?*
-- *Is one more fitter or one more buffer slot the cheaper way to bring the p90 back to where it was?*
+- *One more fitter could be hired: how much shorter does the quote get, or is the crew not what holds the shop back?*
+
+One of the 9 inputs is not a lever here: the model cannot say whether more waiting places at the test stand help, because
+the simulated shops show no clear effect of them.
 
 **Why a surrogate and not the simulation itself:** a discrete-event simulation (DES) answers these questions, but
 only with simulation software, a licence and someone who can run it. One answer also needs several replications
 (random seeds) of a long run, because a single run gives a noisy p90. The surrogate is a machine-learning model
 built from these simulation runs: it returns the p90 in milliseconds through an HTTP API, with no simulation
-software, and warns when a request lies outside the range it was trained on. That makes thousands of what-if
+software, and gives no date when a request lies outside the range it was trained on. That makes thousands of what-if
 questions (a sweep over crew sizes, a quote for every incoming order) cheap.
 
 This model is deliberately small (one run takes about 0.1 s), so the whole training set can be generated on a
@@ -121,17 +124,73 @@ in milliseconds without simulation software.
 | `notebooks/` | EDA, model selection, tuning |
 | `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `fitter_study.py` (why small crews lose capacity) |
 | `docs/` | `data_contract.md`: columns and guarantees of the simulation output, the load study and the training table |
-| `tests/` | `pytest`: the committed model matches its generator |
+| `tests/` | `pytest`: the AnyLogic model matches its generator, the formulas, and the service gives the answers of the notebook |
 | `DECISIONS.md` | one dated line per design decision |
 | `BUG_LOG.md` | every defect found: root cause, fix, prevention rule |
-| `src/jobshop_surrogate/` | training script, prediction service |
-| `models/` | trained model |
+| `src/jobshop_surrogate/` | `features.py` (load formulas, shared by training and service), `train.py`, `predict.py` (FastAPI service) |
+| `models/` | `model.bin` (both trained models and the training ranges), `metadata.json` (settings, ranges, test result) |
 
 ## How to run
 
-<!-- TODO: uv sync, train, serve, Docker, cloud URL -->
+You need [uv](https://docs.astral.sh/uv/); it installs Python 3.11 and all packages. Data and trained models are committed, so
+every step works on its own.
 
 ```bash
-uv sync                                   # create .venv from uv.lock
-uv run python scripts/generate_design.py  # regenerate the experiment design (already committed)
+uv sync                                                        # create .venv from uv.lock
+uv run pytest                                                  # tests
+uv run python -m jobshop_surrogate.train                       # train again: writes models/model.bin and metadata.json
+uv run uvicorn jobshop_surrogate.predict:app --port 9696       # start the service, docs on http://localhost:9696/docs
 ```
+
+The training script first repeats the final test of the notebook (error on the 73 test shops) and stops if the result is
+different. So the saved models are built in the same way as the tested ones; they are then trained on all shops.
+
+**With Docker:**
+
+```bash
+docker build -t jobshop-surrogate .
+docker run --rm -p 9696:9696 jobshop-surrogate
+```
+
+**Ask for a date:**
+
+```bash
+curl -s localhost:9696/predict -H 'Content-Type: application/json' -d '{
+  "demand_per_day": 3.0, "share_large": 0.25,
+  "machining_mtbf_h": 220, "machining_mttr_h": 7, "testbay_mtbf_h": 230, "testbay_mttr_h": 9,
+  "changeover_h": 2.0, "crew_size": 6, "testbay_buffer": 4}'
+```
+
+```json
+{"answer": "date", "p90_days": 2.33, "message": "9 out of 10 orders ship within 2.3 days (estimated load 67.3%).",
+ "estimated_load": 0.673, "limit_per_day": 4.46}
+```
+
+| Input | Meaning | Range |
+| --- | --- | --- |
+| `demand_per_day` | orders per day | 1.5 - 4.6 |
+| `share_large` | share of large orders | 0.10 - 0.50 |
+| `machining_mtbf_h` | machines: hours between breakdowns | 50 - 400 |
+| `machining_mttr_h` | machines: hours per repair | 2 - 12 |
+| `testbay_mtbf_h` | test stand: hours between breakdowns | 53 - 400 |
+| `testbay_mttr_h` | test stand: hours per repair | 2 - 16 |
+| `changeover_h` | hours per changeover | 0.5 - 4 |
+| `crew_size` | number of fitters | 3 - 8 |
+| `testbay_buffer` | waiting places in front of the test stand | 1 - 6 |
+
+`limit_per_day` is the number of orders per day that the shop can ship, estimated by a second model, and `estimated_load` is the
+demand divided by it. `answer` is `date`, `date_with_warning` (estimated load above 90 %) or `no_date`. There is no date if an
+input is outside the range of the table, if the shop is too close to its limit (estimated load above 95 %), or if a simpler check
+of the load puts the shop above every shop used for training (rare). `message` gives the reason. Dates for different numbers of
+waiting places should not be compared: the model has learned no effect of them.
+
+**The questions of the planner, asked for this shop:**
+
+| Question | Change | Answer |
+| --- | --- | --- |
+| More demand | 4 orders a day instead of 3 | 4.3 days instead of 2.3; estimated load 90 %, just below the warning |
+| More breakdowns | test stand fails every 100 h instead of 230 h | 2.5 days instead of 2.3 |
+| One more fitter | 7 fitters instead of 6 | 2.29 days instead of 2.33: the crew is not what holds this shop back |
+| Fewer fitters | 3 fitters instead of 6 | no date: too close to its limit, it can ship about 3.1 orders a day |
+
+<!-- TODO: cloud URL -->

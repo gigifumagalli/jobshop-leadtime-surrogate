@@ -441,22 +441,22 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
-    { name = "lightgbm" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "scikit-learn" },
     { name = "uvicorn" },
-    { name = "xgboost" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
     { name = "ipykernel" },
+    { name = "lightgbm" },
     { name = "matplotlib" },
     { name = "pytest" },
     { name = "scipy" },
     { name = "seaborn" },
+    { name = "xgboost" },
 ]
 sim = [
     { name = "anylogic-alpyne" },
@@ -465,22 +465,22 @@ sim = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.165.2" },
-    { name = "lightgbm", specifier = ">=4.7.0" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "scikit-learn", specifier = "==1.7.2" },
     { name = "uvicorn", specifier = ">=0.56.0" },
-    { name = "xgboost", specifier = ">=3.2.0" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "ipykernel", specifier = ">=7.4.0" },
+    { name = "lightgbm", specifier = ">=4.7.0" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "scipy", specifier = ">=1.17.1" },
     { name = "seaborn", specifier = ">=0.13.2" },
+    { name = "xgboost", specifier = ">=3.2.0" },
 ]
 sim = [{ name = "anylogic-alpyne", specifier = ">=1.2.1" }]
 

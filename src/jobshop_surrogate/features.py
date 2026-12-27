@@ -11,6 +11,7 @@ INPUTS = ["demand_per_day", "share_large", "machining_mtbf_h", "machining_mttr_h
           "changeover_h", "crew_size", "testbay_buffer"]
 LOADS = ["load_machining", "load_testbay", "load_crew"]
 QUEUES = ["queue_machining", "queue_testbay", "queue_crew"]
+LEAD_TIME_INPUTS = [*INPUTS, "load_corrected", *LOADS, *QUEUES]  # inputs of the lead-time model
 
 # Fixed model constants: these MUST match the AnyLogic model (see simulation/README.md)
 MACHINING_H = {"A": 6.0, "B": 8.0, "C": 12.0}  # A = small, B = medium, C = large unit
@@ -82,3 +83,8 @@ def add_limits(df: pd.DataFrame) -> pd.DataFrame:
     limits = {load.replace("load", "limit"): -np.log(load_of_one_order[load]) for load in LOADS}
     out = df.assign(**limits)
     return out.assign(limit_lowest=out[list(limits)].min(axis=1))
+
+
+def limit_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Exactly the inputs of the limit model, in the right order. Training and service both use this function."""
+    return add_limits(df)[LIMIT_INPUTS]

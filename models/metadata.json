@@ -1,0 +1,83 @@
+{
+  "lead_time_model": {
+    "model": "StandardScaler + Ridge on log(p90 in days)",
+    "alpha": 3,
+    "inputs": [
+      "demand_per_day",
+      "share_large",
+      "machining_mtbf_h",
+      "machining_mttr_h",
+      "testbay_mtbf_h",
+      "testbay_mttr_h",
+      "changeover_h",
+      "crew_size",
+      "testbay_buffer",
+      "load_corrected",
+      "load_machining",
+      "load_testbay",
+      "load_crew",
+      "queue_machining",
+      "queue_testbay",
+      "queue_crew"
+    ],
+    "shops": 382,
+    "runs": 1528
+  },
+  "limit_model": {
+    "model": "squares and products (degree 2) + Ridge on log(limit in orders per day)",
+    "alpha": 0.03,
+    "inputs": [
+      "crew_size",
+      "share_large",
+      "limit_machining",
+      "limit_testbay",
+      "limit_crew",
+      "limit_lowest"
+    ],
+    "shops": 400
+  },
+  "input_ranges": {
+    "demand_per_day": [
+      1.5,
+      4.6
+    ],
+    "share_large": [
+      0.1,
+      0.5
+    ],
+    "machining_mtbf_h": [
+      50.0,
+      400.0
+    ],
+    "machining_mttr_h": [
+      2.0,
+      12.0
+    ],
+    "testbay_mtbf_h": [
+      53.0,
+      400.0
+    ],
+    "testbay_mttr_h": [
+      2.0,
+      16.0
+    ],
+    "changeover_h": [
+      0.5,
+      4.0
+    ],
+    "crew_size": [
+      3.0,
+      8.0
+    ],
+    "testbay_buffer": [
+      1.0,
+      6.0
+    ]
+  },
+  "max_calculated_load": 0.9551,
+  "final_test": {
+    "note": "73 test shops, models trained without them; the saved models were trained again on all shops",
+    "lead_time_error_pct": 6.53,
+    "limit_error_pct": 1.09
+  }
+}
