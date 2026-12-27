@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from jobshop_surrogate.features import INPUTS, LOADS, add_loads, add_queues
+from jobshop_surrogate.features import INPUTS, LIMIT_INPUTS, LOADS, add_limits, add_loads, add_queues
 
 TABLE = pd.read_csv(Path(__file__).resolve().parents[1] / "data" / "processed" / "training_table.csv")
 
@@ -33,3 +33,16 @@ def test_overloaded_shop_is_refused():
     shop = TABLE.loc[[0], INPUTS].assign(demand_per_day=10.0)
     with pytest.raises(ValueError, match="100%"):
         add_queues(add_loads(shop))
+
+
+def test_calculated_limit_is_the_demand_at_full_load():
+    shops = add_loads(TABLE[INPUTS])
+    limits = add_limits(shops)
+    assert np.allclose(np.exp(limits["limit_lowest"]), shops["demand_per_day"] / shops["load_corrected"])
+    at_the_limit = add_loads(TABLE[INPUTS].assign(demand_per_day=np.exp(limits["limit_lowest"])))
+    assert np.allclose(at_the_limit["load_corrected"], 1)
+
+
+def test_limit_does_not_need_or_change_the_demand():
+    without = add_limits(TABLE[INPUTS].drop(columns="demand_per_day"))
+    pd.testing.assert_frame_equal(without[LIMIT_INPUTS], add_limits(TABLE[INPUTS])[LIMIT_INPUTS])

@@ -67,3 +67,18 @@ def add_queues(df: pd.DataFrame) -> pd.DataFrame:
     if (df[LOADS] >= 1).any(axis=None):
         raise ValueError("load of 100% or more: the queue grows without end, no lead time can be predicted")
     return df.assign(**{queue: -np.log1p(-df[load]) for queue, load in zip(QUEUES, LOADS)})
+
+
+LIMIT_INPUTS = ["crew_size", "share_large", "limit_machining", "limit_testbay", "limit_crew", "limit_lowest"]
+
+
+def add_limits(df: pd.DataFrame) -> pd.DataFrame:
+    """Add the logarithm of the calculated limit (orders per day) of the three resources and the lowest of them.
+
+    The limit is the demand at which a load reaches 100%. It does not depend on the demand of the shop, so the column
+    `demand_per_day` is not needed. These columns are the inputs of the model that recognises shops that are too full.
+    """
+    load_of_one_order = add_loads(df.assign(demand_per_day=1.0))[LOADS]
+    limits = {load.replace("load", "limit"): -np.log(load_of_one_order[load]) for load in LOADS}
+    out = df.assign(**limits)
+    return out.assign(limit_lowest=out[list(limits)].min(axis=1))
