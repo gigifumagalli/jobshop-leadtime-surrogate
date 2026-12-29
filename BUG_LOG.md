@@ -37,6 +37,8 @@ add an entry the same day a bug is found.
 12. **Test a service with values that are not numbers (`NaN`, `Infinity`), not only with values that are too high or too low.** Also try
    absurdly large whole numbers and `true`; give every number an upper limit. An error answer must never contain the value that was
    sent. (B11, B12)
+13. **In shell commands write `${NAME}`, not `$NAME`, when text follows directly.** In zsh, the standard shell of macOS, `$NAME:r...`
+   changes the value without an error message. (B13)
 
 ## Entries
 
@@ -54,3 +56,4 @@ add an entry the same day a bug is found.
 | B10 | 2026-12-23 | "The '.style' accessor requires jinja2" in a notebook table (the second time), and an older draft was installed over the notebook | `.style` needs a package that is not in the environment; the command that ran the notebook was piped, so its failure did not stop the copy step | Plain table; backup restored; the copy step now depends on the exit code | Full run of the notebook | Rule 11 |
 | B11 | 2026-12-27 | Service: a request with `NaN` got "500 Internal Server Error" instead of a rejection | The check rejected the value, but FastAPI puts the rejected value into its error answer, and `NaN` cannot be written as JSON | Own error answer without the value; `allow_inf_nan=False` in the request model; tests for `NaN` and `Infinity` | 4,575 ordinary and extreme requests sent to the service before the commit | Rule 12 |
 | B12 | 2026-12-27 | Service: `crew_size` with more than 300 digits got "500 Internal Server Error" | Python accepts whole numbers of any size, but the message formatted them as a decimal number, which overflows | Upper limit of 1,000 for both whole-number inputs (HTTP 422 above it), tests | Review by Antigravity (unusual requests) before the commit | Rule 12 |
+| B13 | 2026-12-29 | AWS refused to create the Lambda function: `ValidationException` for the role | The command contained `$ACCOUNT:role/...`. zsh reads `:r` after a variable as an instruction to cut the file extension, so the role became `<account>ole/...` | `${ACCOUNT}:role/...` | Deployment by Antigravity, first try | Rule 13 |

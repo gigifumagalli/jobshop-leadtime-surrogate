@@ -2,12 +2,16 @@
 FROM python:3.11.15-slim-bookworm@sha256:d29f48a31a8b408ed19272ca1e7b10ebae13b240a27e862d3d4217c528e2e0c3
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b /uv /uvx /bin/
+# Lambda Web Adapter: passes the requests of AWS Lambda to uvicorn. It does nothing when the image runs anywhere else
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:17cfd08eff1dfea3f6a9a1e9c65fdac80aa4919b6085e746615530f43f57d2f1 /lambda-adapter /opt/extensions/lambda-adapter
 
 ENV PATH="/code/.venv/bin:$PATH" \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_NO_CACHE=1 \
-    MODEL_PATH=/code/models/model.bin
+    MODEL_PATH=/code/models/model.bin \
+    AWS_LWA_PORT=9696 \
+    AWS_LWA_READINESS_CHECK_PATH=/health
 
 WORKDIR /code
 
