@@ -1,0 +1,164 @@
+{
+ "start": "-P14D",
+ "widgets": [
+  {
+   "type": "text",
+   "x": 0,
+   "y": 0,
+   "width": 24,
+   "height": 2,
+   "properties": {
+    "markdown": "## Job-shop lead-time service\nOne request = one shop that somebody asked about, in the web app or directly. The app asks once per new slider position. With few visitors many requests are the first after a pause, when AWS has to start the container: that is normal."
+   }
+  },
+  {
+   "type": "metric",
+   "x": 0,
+   "y": 2,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Requests per day",
+    "region": "eu-north-1",
+    "metrics": [
+     [
+      "AWS/Lambda",
+      "Invocations",
+      "FunctionName",
+      "jobshop-surrogate",
+      {
+       "label": "requests",
+       "stat": "Sum"
+      }
+     ]
+    ],
+    "period": 86400,
+    "view": "bar",
+    "stacked": false
+   }
+  },
+  {
+   "type": "metric",
+   "x": 12,
+   "y": 2,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Answer time (ms); 2,000 and more = first request after a pause",
+    "region": "eu-north-1",
+    "metrics": [
+     [
+      "AWS/Lambda",
+      "Duration",
+      "FunctionName",
+      "jobshop-surrogate",
+      {
+       "label": "typical (median)",
+       "stat": "p50"
+      }
+     ],
+     [
+      "AWS/Lambda",
+      "Duration",
+      "FunctionName",
+      "jobshop-surrogate",
+      {
+       "label": "slowest 5 %",
+       "stat": "p95"
+      }
+     ]
+    ],
+    "period": 3600,
+    "view": "timeSeries",
+    "stacked": false,
+    "yAxis": {
+     "left": {
+      "min": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "metric",
+   "x": 0,
+   "y": 8,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Problems per day (should be 0)",
+    "region": "eu-north-1",
+    "metrics": [
+     [
+      "AWS/Lambda",
+      "Errors",
+      "FunctionName",
+      "jobshop-surrogate",
+      {
+       "label": "crashed",
+       "stat": "Sum"
+      }
+     ],
+     [
+      "AWS/Lambda",
+      "Throttles",
+      "FunctionName",
+      "jobshop-surrogate",
+      {
+       "label": "refused: too many at once",
+       "stat": "Sum"
+      }
+     ],
+     [
+      "AWS/Lambda",
+      "Url5xxCount",
+      "FunctionName",
+      "jobshop-surrogate",
+      {
+       "label": "server errors",
+       "stat": "Sum"
+      }
+     ]
+    ],
+    "period": 86400,
+    "view": "timeSeries",
+    "stacked": false,
+    "yAxis": {
+     "left": {
+      "min": 0
+     }
+    }
+   }
+  },
+  {
+   "type": "metric",
+   "x": 12,
+   "y": 8,
+   "width": 12,
+   "height": 6,
+   "properties": {
+    "title": "Rejected requests per day (wrong input)",
+    "region": "eu-north-1",
+    "metrics": [
+     [
+      "AWS/Lambda",
+      "Url4xxCount",
+      "FunctionName",
+      "jobshop-surrogate",
+      {
+       "label": "rejected",
+       "stat": "Sum"
+      }
+     ]
+    ],
+    "period": 86400,
+    "view": "timeSeries",
+    "stacked": false,
+    "yAxis": {
+     "left": {
+      "min": 0
+     }
+    }
+   }
+  }
+ ]
+}

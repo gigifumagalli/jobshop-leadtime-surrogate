@@ -15,7 +15,12 @@ in milliseconds. It predicts the **90th percentile of the lead time (p90)**: the
 
 **Built with:** AnyLogic (discrete-event simulation) · Python, pandas, scikit-learn, XGBoost, LightGBM · FastAPI · Docker · AWS Lambda
 
-**Try it:** [open the service](https://b3wasnfmkckeiszcfg4hhme4pq0jbhvc.lambda-url.eu-north-1.on.aws/docs), then `POST /predict` → "Try it
+**Try it: [open the web app](https://jobshop-leadtime.streamlit.app/)**, no installation and no account needed. It loads in about 10 seconds. After 12 hours without
+visitors it sleeps: then click "Yes, get this app back up!" and wait about a minute.
+
+[![The web app: a busy shop, its delivery date and what would make it faster](images/app.png)](https://jobshop-leadtime.streamlit.app/)
+
+**For developers:** [open the API](https://b3wasnfmkckeiszcfg4hhme4pq0jbhvc.lambda-url.eu-north-1.on.aws/docs), then `POST /predict` → "Try it
 out" → "Execute". After a pause the first answer takes about 3 to 6 seconds.
 
 Capstone 1 of the [ML Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) 2026, by Luigi Fumagalli
@@ -270,7 +275,7 @@ simulation.
 | `data/processed/` | `training_table.csv`, written by the EDA notebook: one row per run with the inputs, the loads and the p90 |
 | `data/test_runs/` | p90 of the test shops, 20 runs each |
 | `notebooks/` | `01_eda.ipynb` (from the raw orders to the training table), `02_model_selection.ipynb` (split, features, tuning, final test) |
-| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `compare_spreadsheet.py` (would a spreadsheet be enough), `fitter_study.py` (why small crews lose capacity), `test_runs.py` (20 runs for each test shop), `deploy_aws.sh` (deployment on AWS Lambda), `draw_shop.py` (the picture at the top) |
+| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `compare_spreadsheet.py` (would a spreadsheet be enough), `fitter_study.py` (why small crews lose capacity), `test_runs.py` (20 runs for each test shop), `deploy_aws.sh` (deployment on AWS Lambda), `aws_dashboard.json` (its monitoring dashboard), `draw_shop.py` (the picture at the top) |
 | `docs/` | `data_contract.md`: columns and guarantees of the simulation output, the load study and the training table |
 | `app/` | web app (Streamlit): `streamlit_app.py` (the page), `shop.py` (what it calculates), `requirements.txt` (only for the app) |
 | `tests/` | `pytest`: the AnyLogic model matches its generator, the formulas, the service gives the answers of the notebook, and the web app those of the service |
@@ -312,13 +317,11 @@ docker build -t jobshop-surrogate .
 docker run --rm -p 9696:9696 jobshop-surrogate
 ```
 
-**Web app:**
+**Web app:** online at [jobshop-leadtime.streamlit.app](https://jobshop-leadtime.streamlit.app/), or on your own computer:
 
 ```bash
 uv run --no-project --python 3.11 --with-requirements app/requirements.txt streamlit run app/streamlit_app.py
 ```
-
-![The web app: a busy shop, its delivery date and what would make it faster](images/app.png)
 
 The large date comes from the service in the cloud. The two charts need about 40 answers, so the app calculates them itself, with the same model
 file and the same rules. It does this for the large date too when the service does not answer within 2.5 seconds, and says so.
@@ -407,6 +410,9 @@ It takes about two minutes when the image is already built. The script is for th
 exists. It builds for the processor of your computer; the live service was built on arm64 (Apple Silicon), the version for Intel and AMD has
 not been tested.
 
+**Dashboard:** `aws cloudwatch put-dashboard --dashboard-name jobshop-surrogate --dashboard-body file://scripts/aws_dashboard.json` (the region is
+written in the file).
+
 <details>
 <summary>Delete everything again</summary>
 
@@ -419,6 +425,7 @@ aws logs delete-log-group --log-group-name "/aws/lambda/${NAME}"
 aws iam detach-role-policy --role-name "${NAME}" --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
 aws iam delete-role --role-name "${NAME}"
 aws ecr delete-repository --repository-name "${NAME}" --force
+aws cloudwatch delete-dashboards --dashboard-names "${NAME}"
 ```
 
 </details>
@@ -430,7 +437,7 @@ message. Nothing in the last column is built; it shows how the project could be 
 
 | Question | MLOps term | Already here | What a plant would add |
 | --- | --- | --- | --- |
-| **Is the service healthy?** | Service monitoring | AWS records the time and errors of the requests; a budget alert | an alarm for errors and slow answers |
+| **Is the service healthy?** | Service monitoring | a dashboard with requests, answer times and errors ([aws_dashboard.json](scripts/aws_dashboard.json)); a budget alert | an alarm for errors and slow answers |
 | **Are the inputs still normal?** | Data drift detection | inputs outside the training ranges get no date | store the 9 inputs of every request, and watch how often there is a warning or no date. If this grows, the shop has moved away from the training data |
 | **Are the dates still right?** | Performance monitoring, concept drift | one test on simulated shops: 89 % of the orders ship in time | store each promised date with the real shipping date. The truth arrives after a few days. If clearly fewer than 9 out of 10 orders ship in time, look for the cause |
 | **How is the model updated?** | Retraining (continuous training), shadow mode | `train.py` repeats the final test and stops if the result differs; code, data and model are versioned together | first correct the simulation and check it against the real plant, then run it again and train on the new runs. Let the new model answer next to the old one, without showing its dates, before it takes over |
