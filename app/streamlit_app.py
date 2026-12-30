@@ -5,12 +5,11 @@ model and the same rules (shop.py). Run from the repository root: uv run --no-pr
 app/requirements.txt streamlit run app/streamlit_app.py
 """
 
+import sys
 import time
 
 import plotly.graph_objects as go
 import streamlit as st
-
-from shop import EXAMPLES, MAX_LOAD, RANGES, ROOT, WARNING_LOAD, ask_service, decide, demand_curve, improvements
 
 WAIT_S = 2.5  # after a pause the service needs longer to start: then the app calculates the date itself
 PAUSE_S = 10  # and asks the service again after this time
@@ -20,6 +19,12 @@ LINKEDIN = "https://www.linkedin.com/in/luigi-fumagalli/"
 
 st.set_page_config(page_title="Which delivery date can this factory promise?", page_icon=":material/factory:", layout="wide",
                    initial_sidebar_state="collapsed")
+
+# Loading the model takes some seconds, but only for the first visitor after a restart. Only that visitor sees the message
+starting = st.empty()
+if "shop" not in sys.modules:
+    starting.info("**The app is starting, please wait a few seconds.** This happens only on the first visit after a break.", icon=":material/hourglass_top:")
+from shop import EXAMPLES, MAX_LOAD, RANGES, ROOT, WARNING_LOAD, ask_service, decide, demand_curve, improvements  # noqa: E402
 
 # The charts are drawn here for one look. The button below reports the look that the visitor really sees; before its first report ask Streamlit
 DARK = st.session_state.get("theme_button", {}).get("dark")
@@ -89,6 +94,7 @@ def get_answer(shop: dict):
 
 
 answer, source = get_answer(shop)
+starting.empty()
 load, limit = answer.estimated_load, answer.limit_per_day
 BADGE = {"date": ("No warning", ":material/check_circle:", "blue"),
          "date_with_warning": ("Warning: almost full", ":material/warning:", "orange"),
