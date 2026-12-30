@@ -23,7 +23,7 @@ Capstone 1 of the [ML Zoomcamp](https://github.com/DataTalksClub/machine-learnin
 
 **Contents:** [Problem](#problem) · [The simulated shop](#the-simulated-shop) · [Data](#data) · [Model and result](#model-and-result) ·
 [Limits](#limits) · [Architecture](#architecture) · [Repository layout](#repository-layout) · [How to run](#how-to-run) · [The service in
-the cloud](#the-service-in-the-cloud)
+the cloud](#the-service-in-the-cloud) · [Next steps in a real plant](#next-steps-in-a-real-plant)
 
 ## Problem
 
@@ -182,7 +182,8 @@ add a warning and when to give no date.
   ([notebook 02](notebooks/02_model_selection.ipynb), section 4.3). So few are enough because the model is small: it learns 17 numbers, and
   the formulas give the curve. Two cautions: the formulas were chosen with all training runs, and the second model and the final test
   need runs too. For only a few questions, simulate directly.
-- **No monitoring:** nobody compares the promised dates with real ones. A plant that uses such a service would need this.
+- **No monitoring:** nobody compares the promised dates with real ones. What a plant would need is in
+  [Next steps in a real plant](#next-steps-in-a-real-plant).
 
 ## Architecture
 
@@ -378,3 +379,20 @@ aws ecr delete-repository --repository-name "${NAME}" --force
 ```
 
 </details>
+
+## Next steps in a real plant
+
+This project ends with a tested service in the cloud. In a company the work goes on, because a model can become wrong without any error
+message. Nothing in the last column is built; it shows how the project could be extended.
+
+| Step | Already here | What a plant would add |
+| --- | --- | --- |
+| **Is the service healthy?** | AWS records the time and errors of the requests; a budget alert | an alarm for errors and slow answers |
+| **Are the inputs still normal?** | inputs outside the training ranges get no date | store the 9 inputs of every request, and watch how often there is a warning or no date. If this grows, the shop has moved away from the training data |
+| **Are the dates still right?** | one test on simulated shops: 89 % of the orders ship in time | store each promised date with the real shipping date. The truth arrives after a few days. If clearly fewer than 9 out of 10 orders ship in time, look for the cause |
+| **Update the model** | `train.py` repeats the final test and stops if the result differs; code, data and model are versioned together | first correct the simulation and check it against the real plant, then run it again and train on the new runs. Let the new model answer next to the old one, without showing its dates, before it takes over |
+| **Is it useful, and can it be explained?** | the inputs are few and known, and every "no date" comes with a reason; no personal data | compare late orders, penalties and time per quote before and after; name a person who decides when the model is switched off |
+
+**What is special about a surrogate:** it learns from a simulation, not from the plant. So there are two possible reasons for wrong dates. If the
+model no longer agrees with the simulation, train it again. If the simulation no longer agrees with the plant, for example after a new machine
+or a new shift plan, training again on the old runs does not help: the simulation has to be updated first.
