@@ -40,6 +40,11 @@ add an entry the same day a bug is found.
 13. **In shell commands write `${NAME}`, not `$NAME`, when text follows directly.** In zsh, the standard shell of macOS, a colon and a
    letter after a variable can change the value without an error message: `$ACCOUNT:role` loses the `:r`, and `$REPO:lambda-v2` loses the
    `:l` and is turned into small letters. (B13)
+14. **In Streamlit, only the visitor changes a slider or a choice; the program never does.** If a program sets or clears it while the visitor
+   is already making the next movement, one of the two changes is lost. To load other values, make new sliders with a new key and new
+   start values. Test such pages in a real browser, with quick movements and many repetitions: slow single clicks do not show it. (B14)
+15. **Code of our own in a Streamlit page starts again after every change: stop the old timer before starting a new one.** Count how often the
+   page is built, not only whether it looks right. (B15)
 
 ## Entries
 
@@ -58,3 +63,5 @@ add an entry the same day a bug is found.
 | B11 | 2026-12-27 | Service: a request with `NaN` got "500 Internal Server Error" instead of a rejection | The check rejected the value, but FastAPI puts the rejected value into its error answer, and `NaN` cannot be written as JSON | Own error answer without the value; `allow_inf_nan=False` in the request model; tests for `NaN` and `Infinity` | 4,575 ordinary and extreme requests sent to the service before the commit | Rule 12 |
 | B12 | 2026-12-27 | Service: `crew_size` with more than 300 digits got "500 Internal Server Error" | Python accepts whole numbers of any size, but the message formatted them as a decimal number, which overflows | Upper limit of 1,000 for both whole-number inputs (HTTP 422 above it), tests | Review by Antigravity (unusual requests) before the commit | Rule 12 |
 | B13 | 2026-12-29 | AWS refused to create the Lambda function: `ValidationException` for the role | The command contained `$ACCOUNT:role/...`. zsh reads `:r` after a variable as an instruction to cut the file extension, so the role became `<account>ole/...` | `${ACCOUNT}:role/...` | Deployment by Antigravity, first try | Rule 13 |
+| B14 | 2026-12-30 | Web app: a slider moved quickly two times jumped back, for example from 4.2 to 4.0 orders a day | The examples were a choice that stays selected. Moving a slider had to clear it, and a second quick movement brought the choice back, together with its old values. A first fix (new sliders for every example, but still this choice) made it worse: 44 of 140 checks wrong | The examples are now buttons, and a click makes new sliders with the values of the example. After that the slider and the answer agreed in 36 of 36 quick tries | Repeated test in a real browser before the commit | Rule 14 |
+| B15 | 2026-12-30 | Web app: after switching between light and dark several times, the page was built again and again, about 7 times a second, and charts could keep the old colours | The code of the light/dark button started a timer at every call. Streamlit calls it again after every change without stopping the old one, so old timers with outdated information argued with the new one | Only one timer per button. 48 quick switches then needed 52 page builds, all with the right colours | Repeated browser test and a log of both sides, before the commit | Rule 15 |

@@ -1,6 +1,7 @@
 """Draws images/job_shop.png, the picture of the simulated shop in the README. It is a schematic, not simulation output.
 
 Run from the repository root: uv run python scripts/draw_shop.py
+With "dark" as last word it draws images/job_shop_dark.png, for the dark mode of the web app.
 """
 
 import sys
@@ -13,8 +14,13 @@ from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangl
 
 plt.rcParams["font.family"] = ["Helvetica Neue", "Arial", "DejaVu Sans"]
 
-INK, GREY, LINE, FILL = "#1f2933", "#6b7785", "#b8c1cc", "#f4f6f8"
-INPUT = "#3d5af1"  # colour of the 9 inputs of the model
+DARK = sys.argv[-1] == "dark"
+if DARK:
+    INK, GREY, LINE, FILL, PAPER = "#edf2f7", "#9fb0c4", "#4a5b70", "#232d3a", "#181f29"
+    INPUT, TEAM, TEAM_LINE, REPAIR = "#7db4fb", "#1b2e4b", "#36557f", "#ff8a7a"
+else:
+    INK, GREY, LINE, FILL, PAPER = "#1f2933", "#6b7785", "#b8c1cc", "#f4f6f8", "white"
+    INPUT, TEAM, TEAM_LINE, REPAIR = "#3d5af1", "#eef1ff", "#c5cffb", "#c0392b"  # INPUT: colour of the 9 inputs of the model
 SMALL, MEDIUM, LARGE = "#8ecae6", "#2a9d8f", "#e76f51"  # the three order types
 SIZE = {SMALL: 2.0, MEDIUM: 2.8, LARGE: 3.8}
 
@@ -38,7 +44,7 @@ def box(x, y, width, height, fill=FILL, edge=LINE, radius=1.0):
 
 
 def order(x, y, kind):
-    ax.add_patch(Rectangle((x, y), SIZE[kind], SIZE[kind], fc=kind, ec="white", lw=1))
+    ax.add_patch(Rectangle((x, y), SIZE[kind], SIZE[kind], fc=kind, ec=PAPER, lw=1))
 
 
 def arrow(start, end, color=GREY, line="-", width=2.0, style="-|>"):
@@ -56,7 +62,7 @@ text(2, 76, "The simulated job shop", 19, INK, "bold", "left")
 text(2, 72, "Simulated in AnyLogic. Every order goes through four steps. The 9 inputs of the model are in blue.", 12.5, GREY, ha="left")
 arrow((5, 66), (145, 66), INK, width=1.6, style="<|-|>")
 ax.text(75, 66, "  lead time of an order: from its arrival to its shipping  ", fontsize=12.5, fontweight="bold", ha="center",
-        va="center", color=INK, bbox={"fc": "white", "ec": "none", "pad": 2})
+        va="center", color=INK, bbox={"fc": PAPER, "ec": "none", "pad": 2})
 for x, name in [(11, "Orders arrive"), (41, "1 · Machining"), (76, "2 · Assembly"), (119, "3 · Test"), (142, "4 · Shipping")]:
     text(x, 61, name, 14, INK, "bold")
 
@@ -76,7 +82,7 @@ box(33, 38, 16, 8.2)
 text(37.6, 52.1, "CNC 1", 11.5, INK, "bold")
 text(37.6, 42.1, "CNC 2", 11.5, INK, "bold")
 order(43.2, 50.2, LARGE)
-text(45, 42.1, "under\nrepair", 9.5, "#c0392b", "bold")
+text(45, 42.1, "under\nrepair", 9.5, REPAIR, "bold")
 input_label(41, 31.8, "hours between breakdowns\nhours per repair\nhours per changeover")
 arrow((50, 46), (56, 46))
 
@@ -92,7 +98,7 @@ arrow((88.6, 46), (94, 46))
 # Waiting places and test stand
 text(98, 57, "waiting places", 10.5, GREY)
 for i in range(3):
-    box(95.5, 40.3 + i * 4.7, 4.6, 4.2, "white", radius=0.4)
+    box(95.5, 40.3 + i * 4.7, 4.6, 4.2, PAPER, radius=0.4)
 order(96.4, 41, MEDIUM)
 input_label(98, 35.4, "number of\nwaiting places")
 arrow((101.5, 46), (109, 46))
@@ -108,7 +114,7 @@ order(142, 46.5, SMALL)
 order(139, 42, LARGE)
 
 # The team of fitters: 5 in the bays (2 for the large order), 1 at the test stand
-box(60, 8, 64, 12.5, "#eef1ff", "#c5cffb")
+box(60, 8, 64, 12.5, TEAM, TEAM_LINE)
 text(63, 17, "One team of fitters for both steps", 12.5, INK, "bold", "left")
 input_label(63, 12.2, "number of fitters", ha="left")
 for i in range(6):
@@ -126,4 +132,5 @@ text(33, 18.6, "The model predicts:", 12, GREY, ha="left")
 text(33, 16.6, "90th percentile (p90)\nof the lead time", 13.5, INK, "bold", "left", "top")
 text(33, 8.6, "9 out of 10 orders ship\nwithin this time", 11, GREY, ha="left", va="top")
 
-fig.savefig(sys.argv[1] if len(sys.argv) > 1 else "images/job_shop.png", dpi=130, bbox_inches="tight", facecolor="white")
+names = [word for word in sys.argv[1:] if word != "dark"]
+fig.savefig(names[0] if names else f"images/job_shop{'_dark' if DARK else ''}.png", dpi=130, bbox_inches="tight", facecolor=PAPER)

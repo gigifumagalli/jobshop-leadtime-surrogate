@@ -1,0 +1,61 @@
+# Look of the web app (app/streamlit_app.py). Streamlit follows the light or dark setting of the visitor
+[theme]
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+baseFontSize = 15
+baseFontWeight = 400
+headingFontSizes = ["1.75rem", "1.125rem", "1.0625rem", "1rem", "0.9375rem", "0.875rem"]
+headingFontWeights = [700, 600, 600, 600, 500, 500]
+metricValueFontSize = "3.25rem"
+metricValueFontWeight = 700
+baseRadius = "0.75rem"
+buttonRadius = "0.5rem"
+paddingTop = "1.75rem"
+paddingBottom = "2rem"
+showWidgetBorder = true
+showSidebarBorder = false
+
+[theme.light]
+primaryColor = "#1553A3"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F4F8"
+textColor = "#182230"
+linkColor = "#1553A3"
+borderColor = "#D6DCE5"
+blueColor = "#1553A3"
+blueBackgroundColor = "#E8F0FC"
+blueTextColor = "#1553A3"
+orangeColor = "#C86214"
+orangeBackgroundColor = "#FEF0E1"
+orangeTextColor = "#A64B0A"
+greenColor = "#146C43"
+greenBackgroundColor = "#DCFCE7"
+greenTextColor = "#146C43"
+grayColor = "#64748B"
+grayBackgroundColor = "#EAEEF3"
+grayTextColor = "#4A5568"
+chartCategoricalColors = ["#246BCE", "#C86214", "#64748B", "#146C43"]
+
+[theme.dark]
+primaryColor = "#60A5FA"
+backgroundColor = "#11161D"
+secondaryBackgroundColor = "#1E2733"
+textColor = "#EDF2F7"
+linkColor = "#60A5FA"
+borderColor = "#2F3C4E"
+blueColor = "#60A5FA"
+blueBackgroundColor = "#1B2E4B"
+blueTextColor = "#60A5FA"
+orangeColor = "#F5A24B"
+orangeBackgroundColor = "#312314"
+orangeTextColor = "#F5A24B"
+greenColor = "#4ADE80"
+greenBackgroundColor = "#153326"
+greenTextColor = "#4ADE80"
+grayColor = "#8899AE"
+grayBackgroundColor = "#252E3B"
+grayTextColor = "#AEBAC9"
+chartCategoricalColors = ["#4C93F0", "#F5A24B", "#8899AE", "#4ADE80"]
+
+[browser]
+gatherUsageStats = false

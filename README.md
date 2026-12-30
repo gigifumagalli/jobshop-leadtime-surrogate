@@ -22,7 +22,8 @@ Capstone 1 of the [ML Zoomcamp](https://github.com/DataTalksClub/machine-learnin
 ([LinkedIn](https://www.linkedin.com/in/luigi-fumagalli/)).
 
 **Contents:** [Problem](#problem) · [The simulated shop](#the-simulated-shop) · [Data](#data) · [Model and result](#model-and-result) ·
-[Limits](#limits) · [Architecture](#architecture) · [Repository layout](#repository-layout) · [How to run](#how-to-run) · [The service in
+[Would a spreadsheet
+be enough?](#would-a-spreadsheet-be-enough) · [Limits](#limits) · [Architecture](#architecture) · [Repository layout](#repository-layout) · [How to run](#how-to-run) · [The service in
 the cloud](#the-service-in-the-cloud) · [Next steps in a real plant](#next-steps-in-a-real-plant)
 
 ## Problem
@@ -164,6 +165,36 @@ triangles are the 18 shops with high demand.
 **A second model** estimates how many orders a day a shop can ship (error on the test shops: 1.1 %). The service uses it to decide when to
 add a warning and when to give no date.
 
+## Would a spreadsheet be enough?
+
+**For two thirds of the shops, yes.** Planners often work with static models: capacity calculations and queueing formulas in a spreadsheet.
+They are quick to build, easy to check and need no simulation. So I built one with textbook formulas only and compared it with the
+simulation, on the 291 training shops ([scripts/compare_spreadsheet.py](scripts/compare_spreadsheet.py)):
+
+| Shops | Number | Spreadsheet | Model of this project |
+| --- | --- | --- | --- |
+| 5 to 8 fitters, up to 85 % full | 195 | no error beyond chance | no error beyond chance |
+| 5 to 8 fitters, above 85 % full | 28 | 14 % too late on average | right on average, single dates about 8 % off |
+| 3 or 4 fitters | 68 | 13 % too early on average | 1 % too early on average, single dates about 5 % off |
+
+**An example:** the spreadsheet says that both of these shops are about 80 % full.
+
+| Shop | Simulation | Spreadsheet | Model of this project |
+| --- | --- | --- | --- |
+| 5 fitters, 3.8 orders a day | 2.5 days | 2.5 days | 2.7 days |
+| 3 fitters, 2.3 orders a day (one of the largest differences) | **7.7 days** | **4.8 days** | 7.6 days |
+
+A large order needs two fitters at the same moment. In a team of three, one of them often has to wait although there is work. The formulas
+count working hours, so they do not see this: the second shop is really 95 % full.
+
+**The spreadsheet does not show when it is wrong.** 18 of the 400 simulated shops are too full for a reliable date, and it gives a date to all
+of them. The result also depends on who builds it: two other versions with textbook formulas were wrong by 16 % and 19 % over all shops, this one by 11 %, the
+model by 3 %.
+
+**What each part is good for:** the formulas are the right start, and the model uses them as inputs. The simulation shows where they fail and
+by how much. The machine-learning model is these formulas, corrected with the simulation results, and it answers at once without simulation
+software. For a few questions about a simulation as fast as this one, running it directly is just as exact.
+
 ## Limits
 
 - **Very busy shops are the weak point.** In the busiest fifth of the test shops the error is 12.8 %, and the dates are 7.7 % too early on
@@ -239,9 +270,10 @@ simulation.
 | `data/processed/` | `training_table.csv`, written by the EDA notebook: one row per run with the inputs, the loads and the p90 |
 | `data/test_runs/` | p90 of the test shops, 20 runs each |
 | `notebooks/` | `01_eda.ipynb` (from the raw orders to the training table), `02_model_selection.ipynb` (split, features, tuning, final test) |
-| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `fitter_study.py` (why small crews lose capacity), `test_runs.py` (20 runs for each test shop), `deploy_aws.sh` (deployment on AWS Lambda), `draw_shop.py` (the picture at the top) |
+| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `compare_spreadsheet.py` (would a spreadsheet be enough), `fitter_study.py` (why small crews lose capacity), `test_runs.py` (20 runs for each test shop), `deploy_aws.sh` (deployment on AWS Lambda), `draw_shop.py` (the picture at the top) |
 | `docs/` | `data_contract.md`: columns and guarantees of the simulation output, the load study and the training table |
-| `tests/` | `pytest`: the AnyLogic model matches its generator, the formulas, and the service gives the answers of the notebook |
+| `app/` | web app (Streamlit): `streamlit_app.py` (the page), `shop.py` (what it calculates), `requirements.txt` (only for the app) |
+| `tests/` | `pytest`: the AnyLogic model matches its generator, the formulas, the service gives the answers of the notebook, and the web app those of the service |
 | `DECISIONS.md` | one dated line per design decision |
 | `BUG_LOG.md` | every defect found: root cause, fix, prevention rule |
 | `src/jobshop_surrogate/` | `features.py` (load formulas, shared by training and service), `train.py`, `predict.py` (FastAPI service) |
@@ -279,6 +311,17 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace note
 docker build -t jobshop-surrogate .
 docker run --rm -p 9696:9696 jobshop-surrogate
 ```
+
+**Web app:**
+
+```bash
+uv run --no-project --python 3.11 --with-requirements app/requirements.txt streamlit run app/streamlit_app.py
+```
+
+![The web app: a busy shop, its delivery date and what would make it faster](images/app.png)
+
+The large date comes from the service in the cloud. The two charts need about 40 answers, so the app calculates them itself, with the same model
+file and the same rules. It does this for the large date too when the service does not answer within 2.5 seconds, and says so.
 
 **Ask for a date:**
 
@@ -391,7 +434,7 @@ message. Nothing in the last column is built; it shows how the project could be 
 | **Are the inputs still normal?** | Data drift detection | inputs outside the training ranges get no date | store the 9 inputs of every request, and watch how often there is a warning or no date. If this grows, the shop has moved away from the training data |
 | **Are the dates still right?** | Performance monitoring, concept drift | one test on simulated shops: 89 % of the orders ship in time | store each promised date with the real shipping date. The truth arrives after a few days. If clearly fewer than 9 out of 10 orders ship in time, look for the cause |
 | **How is the model updated?** | Retraining (continuous training), shadow mode | `train.py` repeats the final test and stops if the result differs; code, data and model are versioned together | first correct the simulation and check it against the real plant, then run it again and train on the new runs. Let the new model answer next to the old one, without showing its dates, before it takes over |
-| **How does a change reach the users?** | CI/CD | 27 tests and a deployment script, both started by hand | run the tests at every change and deploy only if they pass; keep the last version ready to go back |
+| **How does a change reach the users?** | CI/CD | tests and a deployment script, both started by hand | run the tests at every change and deploy only if they pass; keep the last version ready to go back |
 | **Is it useful, and can it be explained?** | Business KPIs, governance | the inputs are few and known, and every "no date" comes with a reason; no personal data | compare late orders, penalties and time per quote before and after; name a person who decides when the model is switched off |
 
 **What is special about a surrogate:** it learns from a simulation, not from the plant. So there are two possible reasons for wrong dates. If the

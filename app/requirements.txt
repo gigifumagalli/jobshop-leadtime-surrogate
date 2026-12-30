@@ -1,0 +1,8 @@
+# Only for the web app. Streamlit's hosting looks for this file next to streamlit_app.py, so uv.lock and the Docker image stay as they are.
+# numpy, pandas, scikit-learn and fastapi: the same versions as in uv.lock, because the app loads the same model file
+streamlit==1.69.0
+plotly==7.3.0
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.7.2
+fastapi==0.165.2
