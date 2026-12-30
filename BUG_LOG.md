@@ -37,8 +37,9 @@ add an entry the same day a bug is found.
 12. **Test a service with values that are not numbers (`NaN`, `Infinity`), not only with values that are too high or too low.** Also try
    absurdly large whole numbers and `true`; give every number an upper limit. An error answer must never contain the value that was
    sent. (B11, B12)
-13. **In shell commands write `${NAME}`, not `$NAME`, when text follows directly.** In zsh, the standard shell of macOS, `$NAME:r...`
-   changes the value without an error message. (B13)
+13. **In shell commands write `${NAME}`, not `$NAME`, when text follows directly.** In zsh, the standard shell of macOS, a colon and a
+   letter after a variable can change the value without an error message: `$ACCOUNT:role` loses the `:r`, and `$REPO:lambda-v2` loses the
+   `:l` and is turned into small letters. (B13)
 
 ## Entries
 

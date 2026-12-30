@@ -2,7 +2,8 @@
 FROM python:3.11.15-slim-bookworm@sha256:d29f48a31a8b408ed19272ca1e7b10ebae13b240a27e862d3d4217c528e2e0c3
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b /uv /uvx /bin/
-# Lambda Web Adapter: passes the requests of AWS Lambda to uvicorn. It does nothing when the image runs anywhere else
+# Lambda Web Adapter: passes the requests of AWS Lambda to uvicorn. Only Lambda starts it (from /opt/extensions); anywhere else the file
+# is not used. The two AWS_LWA variables below tell it the port and the path that shows that the service is ready
 COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0@sha256:17cfd08eff1dfea3f6a9a1e9c65fdac80aa4919b6085e746615530f43f57d2f1 /lambda-adapter /opt/extensions/lambda-adapter
 
 ENV PATH="/code/.venv/bin:$PATH" \
