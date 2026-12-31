@@ -1,108 +1,120 @@
 # Job-Shop Lead-Time Surrogate
 
-**Which delivery date can a factory promise?** A machine-learning model, built from 1,600 runs of a factory simulation, answers
-in milliseconds. It predicts the **90th percentile of the lead time (p90)**: the number of days within which 9 out of 10 orders ship.
+A job shop builds small numbers of different products to order and has to promise a delivery date for each of them. This project predicts
+that date in milliseconds, with a machine-learning model trained on 1,600 runs of a factory simulation (a *surrogate* of the simulation).
+The date is the **90th percentile of the lead time (p90)**: the number of days after the arrival of an order within which 9 out of 10 orders
+ship.
 
 ![The simulated job shop: orders pass machining, assembly, test and shipping](images/job_shop.png)
 
 **In short**
 
-- **Question:** which delivery date can this shop promise, so that 9 out of 10 orders ship in time?
-- **Data:** 1,600 runs of a simulated shop, 400 different shops with 4 runs each.
-- **Result on 73 new shops:** the date is typically wrong by 6.5 %, about 5 hours on a date of 3 days. A perfect model would show 3.4 %, because
+- Data: 400 different simulated shops with 4 runs each.
+- Result on 73 new shops: the date is typically wrong by 6.5 %, about 5 hours on a date of 3 days. A perfect model would show 3.4 %, because
   the simulation itself includes random variation.
-- **Service:** a web API that gives a date, a date with a warning, or no date and the reason.
+- Service: a web API, which is an address that other programs can call. It gives a date, a date with a warning, or no date and the reason.
 
 **Built with:** AnyLogic (discrete-event simulation) · Python, pandas, scikit-learn, XGBoost, LightGBM · FastAPI · Docker · AWS Lambda
 
-**Try it: [open the web app](https://jobshop-leadtime.streamlit.app/)**, no installation and no account needed. It loads in about 10 seconds. After 12 hours without
-visitors it sleeps: then click "Yes, get this app back up!" and wait about a minute.
+**[Open the web app](https://jobshop-leadtime.streamlit.app/)** to try the model. It needs no installation and no account, and it loads in
+about 10 seconds. After 12 hours without visitors it sleeps. Then click "Yes, get this app back up!" and wait about a minute.
 
 [![The web app: a busy shop, its delivery date and what would make it faster](images/app.png)](https://jobshop-leadtime.streamlit.app/)
 
-**For developers:** [open the API](https://b3wasnfmkckeiszcfg4hhme4pq0jbhvc.lambda-url.eu-north-1.on.aws/docs), then `POST /predict` → "Try it
-out" → "Execute". After a pause the first answer takes about 3 to 6 seconds.
+Developers can [open the API](https://b3wasnfmkckeiszcfg4hhme4pq0jbhvc.lambda-url.eu-north-1.on.aws/docs) and send a request from the
+browser: `POST /predict` → "Try it out" → "Execute". After a pause the first answer takes about 3 to 6 seconds.
 
 Capstone 1 of the [ML Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) 2026, by Luigi Fumagalli
-([LinkedIn](https://www.linkedin.com/in/luigi-fumagalli/)).
+([LinkedIn](https://www.linkedin.com/in/luigi-fumagalli/)), developed with the help of AI
+([details](#how-this-project-was-made)).
 
 **Contents:** [Problem](#problem) · [The simulated shop](#the-simulated-shop) · [Data](#data) · [Model and result](#model-and-result) ·
-[Would a spreadsheet
-be enough?](#would-a-spreadsheet-be-enough) · [Limits](#limits) · [Architecture](#architecture) · [Repository layout](#repository-layout) · [How to run](#how-to-run) · [The service in
-the cloud](#the-service-in-the-cloud) · [Next steps in a real plant](#next-steps-in-a-real-plant)
+[Would a spreadsheet be enough?](#would-a-spreadsheet-be-enough) · [Limits](#limits) · [Architecture](#architecture) ·
+[Repository layout](#repository-layout) · [How to run](#how-to-run) · [The service in the cloud](#the-service-in-the-cloud) ·
+[Next steps in a real plant](#next-steps-in-a-real-plant) · [How this project was made](#how-this-project-was-made)
 
 ## Problem
 
-A make-to-order shop builds heavy equipment: every order is machined, assembled by a shared crew of fitters, tested
-on a single test stand and shipped. When a customer asks *"when will my order ship?"*, the planner has to promise a
-date the shop will actually keep.
+The shop of this project builds heavy equipment to order (make-to-order). Every order is machined on CNC machines (computer-controlled
+machine tools), assembled by a crew of fitters (assembly mechanics), tested on a single test stand and shipped. When a customer asks when
+the order will ship, the planner has to name a date that the shop can keep.
 
-**Who uses it:** the operations or capacity planner, and through an API, the sales team or the ERP system that quotes
-delivery dates.
+The model is made for the operations or capacity planner and, through an API, for the sales team or the ERP system (the planning software of
+a company) that quotes delivery dates.
 
-**What it predicts:** the **90th percentile of the lead time**, in short **p90**: the number of days within which 90 % of the orders ship
-(lead time = ship time − order arrival time). Quoting p90 instead of the average is the difference between keeping 9 promises out
-of 10 and missing many of them: across the 1,600 simulation runs, promising the mean would make 43 % of the orders late.
+It predicts the p90 because the average is a poor promise. Across the 1,600 simulation runs, promising the mean would make 43 % of the
+orders late.
 
-**Which decisions it supports:** the p90 depends on how the shop is running right now, described by 9 inputs:
-demand, product mix, breakdown behaviour of the CNC centres and of the test stand, changeover time, crew size and the
-buffer in front of the test stand. The planner asks what-if questions such as:
+The p90 depends on how the shop is running right now. The 9 inputs of the model describe this: demand, product mix, breakdown behaviour of
+the CNC machines and of the test stand, changeover time, crew size and the buffer (the waiting places) in front of the test stand. With them
+the planner can ask what a change would do to the date:
 
 - *Demand goes from 3 to 4 orders a day next quarter: what delivery time can we still promise?*
 - *The test stand now fails every 100 h instead of every 300 h: how much longer must the quote be?*
 - *One more fitter could be hired: how much shorter does the quote get, or is the crew not what holds the shop back?*
 
-**Why not ask the simulation itself?** Every answer needs simulation software, a licence and several long runs. The model needs runs too, but
-once and in advance; after that an answer takes milliseconds. This pays off when many questions follow. More in
-[The simulated shop](#the-simulated-shop), and what this means for a slow simulation in [Limits](#limits).
+The simulation could answer these questions itself, but every answer needs simulation software, a licence and several long runs, because the
+p90 of a single run depends on chance. The model needs runs too, but only once and in advance. After that an answer takes milliseconds,
+which pays off when many questions follow.
 
 ## The simulated shop
 
-**What is a discrete-event simulation (DES)?** A computer model of a process, here a factory. It moves from event to event: an order
-arrives, a machine starts, a machine breaks down, a repair ends. Between two events nothing changes, so the clock jumps to the next one, and
-210 days in this shop take about 0.05 seconds. Arrivals, working times and breakdowns are random, as in a real factory, so two runs of the
-same shop give different results, unless they start from the same random numbers (the same *seed*). Engineers use such models to test a
-change on the computer before they pay for it in the factory. Well-known tools are AnyLogic, Plant Simulation and Arena.
+A discrete-event simulation (DES) is a computer model of a process, here a factory. It moves from event to event: an order arrives, a
+machine starts, a machine breaks down, a repair ends. Between two events nothing changes, so the clock jumps to the next one, and 210 days
+in this shop take about 0.05 seconds. Arrivals, working times and breakdowns are random, as in a real factory, so two runs of the same shop
+give different results unless they start from the same random numbers (the same *seed*). Engineers use such models to test a
+change virtually before it is implemented in the real system. Well-known tools are AnyLogic, Plant Simulation, FlexSim and Arena.
 
-**What is a surrogate, and why build one?** A fast stand-in for a slow model. The simulation can answer the questions of the planner, but only
-with simulation software, a licence and someone who can run it, and one answer needs several long runs, because the p90 of a single run
-depends on chance. The surrogate is a machine-learning model that has learned from many simulation runs which inputs lead to which result.
-It answers in milliseconds through a web API, and gives no date when a request is outside the range it was trained on or when the shop is
-too full. That makes thousands of what-if questions cheap: a sweep over crew sizes, or a quote for every incoming order. The technical name
-is *DES reduced-order surrogate*.
+A surrogate is a fast model that stands in for a slow one. Here it is a machine-learning model that has learned from many simulation runs
+which inputs lead to which result. It answers through a web API in milliseconds, so a planner can try every crew size and a sales system can
+quote every incoming order. It gives no date when a request is outside the range it was trained on or when the shop is too full. The
+technical name is *DES reduced-order surrogate*.
 
-**This shop** builds heavy equipment, as in the picture at the top. An order is machined on one of 2 CNC machines, assembled in one of 4 bays,
-tested on the only test stand and shipped. Machines and the test stand break down, and a machine needs a changeover when the next order is of
-another type. The fitters are one team for assembly and test, so the two steps compete for them. Orders wait at every step, and this waiting
-makes the delivery date hard to predict.
+The simulated shop is the one in the picture at the top, with 2 CNC machines, 4 assembly bays and a single test stand. The machines and the
+test stand break down, and a machine needs a changeover (it is set up again) when the next order is of another type. Assembly and test share
+one team of fitters, so the two steps compete for them. Orders wait at every step, and this waiting makes the delivery date hard to predict.
+
+Within a run, these things vary at random:
+
+| Source of variability | Distribution | Set by |
+| --- | --- | --- |
+| Time between two orders | exponential (Poisson arrivals) | input: orders per day |
+| Order type: small, medium or large | random draw for each order | input: share of large orders; small and medium share the rest equally |
+| Working time in machining, assembly and test | triangular, from 0.8 to 1.5 times the most likely time | fixed for each step and order type, for example 6, 8 and 12 hours in machining |
+| Time between breakdowns (machines, test stand) | exponential | input: mean hours between breakdowns |
+| Repair time | exponential | input: mean hours per repair |
+
+The other inputs (changeover time, number of fitters, waiting places) stay the same during a run. The ranges of all 9 inputs are in
+[How to run](#how-to-run).
 
 ![The same shop in the AnyLogic editor](images/anylogic_model.png)
 
-**The same shop in AnyLogic.** The row in the middle is the way of an order, from `source` (it arrives) to `sink` (it ships). At a "seize"
-block the order waits until what it needs is free: a machine, a bay, a fitter, a waiting place or the test stand. At a later "release" block
-it gives it back. The three dark blocks are the work itself: machining, assembly and test. At the top left are the 9 inputs, below the row
-the resources and the two sources of breakdowns.
+This is the same shop in AnyLogic. The row in the middle is the path of an order, from `source` (it arrives) to `sink` (it ships). At a
+"seize" block the order waits until what it needs is free (a machine, a bay, a fitter, a waiting place or the test stand). At a later
+"release" block it gives it back. The three dark blocks are the work itself: machining, assembly and test. The 9 inputs are at the top left,
+the resources and the two sources of breakdowns below the row.
 
-The shop is small on purpose, so the whole training set can be generated on a laptop. In a model of a real plant one run takes minutes to
-hours; this project has not tried that (see [Limits](#limits)). Everything here is synthetic: invented process times, no company data. It is
-not a digital twin, because it is not connected to a live shop.
+The shop is small, so that the whole training set can be generated on a laptop. In a model of a real plant one run takes minutes to
+hours, and this project has not tried that (see [Limits](#limits)). Everything here is synthetic. The process times are invented, and no
+company data is used. The simulation is not a digital twin, because it is not connected to a live shop.
 
 ## Data
 
-Synthetic, generated with a model of this shop in AnyLogic: 400 shops × 4 runs = 1,600 runs of 210 days. The 9 inputs of the 400 shops are
-spread evenly over their ranges (a Latin hypercube design), and the 4 runs of a shop differ only in their random numbers. Many shops were
-preferred to many runs per shop, because the model has to learn the effect of 9 inputs. The 4 runs, taken over all shops, are enough to
-measure the random variation. This is a compromise, not a calculated optimum (EDA notebook, section 6). 382 shops with 1,528 runs are used for
-training and testing; 18 are too full (see the table below). Model, inputs and output format: [simulation/README.md](simulation/README.md).
-The data is committed, so AnyLogic is not needed to run anything here.
+The data comes from the AnyLogic model of this shop: 400 shops × 4 runs = 1,600 runs of 210 days. The 9 inputs of the 400 shops follow a
+Latin hypercube design, which spreads each input evenly over its range, and the 4 runs of a shop differ only in their random numbers. There are many shops with few runs each, because the model has to learn the effect of 9 inputs, and the 4 runs, taken over all shops, are enough
+to measure the random variation. This is a compromise, and no optimum was calculated (section 6 of the exploratory data analysis, EDA).
+382 shops with 1,528 runs are used for training and testing; the other 18 are too full and are left out (table below). The model, its inputs
+and the output format are described in [simulation/README.md](simulation/README.md). The data is committed, so nothing here needs AnyLogic.
 
-The analysis is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb). **What drives the lead time** (section 7), with the other inputs held equal:
+The EDA is in [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb). Its section 7 shows what drives the lead time when the other inputs are held
+equal:
 
-- **Orders per day:** the p90 is 2.1 times as long in the fifth of the shops with the most orders as in the fifth with the fewest.
-- **Share of large orders:** 1.45 times as long, compared in the same way.
-- **Fitters:** about a quarter shorter with 7-8 fitters than with 3-4.
-- **How full the shop is** explains most of the differences. The p90 grows slowly at first and steeply when a shop is almost full, so the model
-  also gets the calculated load of the shop as an input.
+- Orders per day: the p90 is 2.1 times as long in the fifth of the shops with the most orders as in the fifth with the fewest.
+- Share of large orders: 1.45 times as long, compared in the same way.
+- Fitters: about a quarter shorter with 7-8 fitters than with 3-4.
+- How full the shop is explains most of the differences. The p90 grows slowly at first and steeply when a shop is almost full, so the model
+  also gets the calculated load of the shop as an input: the share of the available hours that the orders need,
+  at the busiest of the machines, the test stand and the crew.
 
 ### Data quality in simulation output
 
@@ -118,21 +130,23 @@ notebook before any model is trained:
 
 ## Model and result
 
-Details: [notebooks/02_model_selection.ipynb](notebooks/02_model_selection.ipynb).
+The details are in [notebooks/02_model_selection.ipynb](notebooks/02_model_selection.ipynb).
 
-**What the model learns:** the logarithm of the p90, so that an error of 10 % counts the same in a fast and in a slow shop. Besides the
-9 inputs it gets formulas from queueing theory: how full the machines, the test stand and the crew are, and how fast a queue grows
-when they are almost full.
+The model learns the logarithm of the p90, so that an error of 10 % counts the same in a fast and in a slow shop. Besides the 9 inputs it
+gets formulas from queueing theory, the mathematics of waiting lines. They say how full the machines, the test stand and the crew are, and
+how fast a queue grows when they are almost full.
 
-**How the shops are split:** by shop, never by run. The 4 runs of a shop have the same inputs, so with a split by run the model would be
-tested on shops it already knows. Of the 382 shops, 291 are used for training and 73 for the final test. The other 18 have 4.0 to 4.6 orders
-a day, more than any training shop: they are an extra test just outside the range. (They are not the 18 shops that were left out as too
-full; the equal number is a coincidence.)
+Training and test data are split by shop. The 4 runs of a shop have the same inputs, so with a split by run the model would be tested on
+shops it already knows. Of the 382 shops, 291 are used for training and 73 for the final test. The other 18 have 4.0 to 4.6 orders a day,
+more than any training shop, and are an extra test just outside the range. (They are not the 18 shops that were left out as too full; the
+equal number is a coincidence.)
 
-**Error** means the same in every table: the root mean squared error of the logarithm of the p90. It reads as a percentage: 6.5 % says that a
-date is typically 6.5 % too early or too late.
+In every table, error means the root mean squared error (RMSE) of the logarithm of the p90. It reads as a percentage: 6.5 % says that a date
+is typically 6.5 % too early or too late.
 
-**Four models, tuned with `GridSearchCV`** (5 folds of shops, repeated with 5 different divisions):
+I compared four models and tuned each with `GridSearchCV`, the search over model settings in scikit-learn. It uses cross-validation, in
+which the training shops are divided into 5 parts (folds) and each part is predicted by a model trained on the others. This was repeated
+with 5 different divisions.
 
 | Model | Error in the cross-validation, on single runs |
 | --- | --- |
@@ -143,13 +157,14 @@ date is typically 6.5 % too early or too late.
 | **Ridge (chosen)** | **15.4 %** |
 | perfect model (noise floor) | 15.1 % |
 
-Two runs of the same shop differ by chance, so even a perfect model is wrong by about 15 % on a single run. Ridge, a linear model, wins
-by a small margin, because the queueing formulas already contain the curve that the other models have to learn. The idea is published for
-another type of surrogate: a simple queueing model as an extra input made the predictions for a hospital and a cargo terminal much more
-exact ([Shen, Hong and Zhang, 2018](https://doi.org/10.1080/24725854.2018.1465242)).
+Two runs of the same shop differ by chance, so even a perfect model is wrong by about 15 % on a single run. Ridge is a linear model with a
+penalty that keeps its weights small, and the other three are built from decision trees. Ridge wins by a small margin, because the queueing
+formulas already contain the curve that the other models have to learn. The idea is published for another type of surrogate, where a simple
+queueing model as an extra input made the predictions for a hospital and a cargo terminal much more exact
+([Shen, Hong and Zhang, 2018](https://doi.org/10.1080/24725854.2018.1465242)).
 
-**The final test** was opened once, and nothing was changed afterwards. Each of the 73 test shops was simulated 20 times, and the
-predicted date is compared with the average of the 20 runs, where most of the random variation averages out:
+The final test was opened once, and nothing was changed afterwards. Each of the 73 test shops was simulated 20 times, and the predicted date
+is compared with the average of the 20 runs, where most of the random variation averages out:
 
 | Final test, 73 new shops | Result |
 | --- | --- |
@@ -163,18 +178,18 @@ The models in the service are trained again on all 382 shops, so the service acc
 
 ![Predicted and simulated p90 of the test shops](images/final_test.png)
 
-**How to read it:** every point is one shop; the grey band means "within 10 %". On the left, a point below the line is a date that is too
-early. On the right, the same shops are sorted by how full they are: the larger errors all belong to shops above 85 % load. The orange
+In the chart every point is one shop, and the grey band means "within 10 %". On the left, a point below the line is a date that is too
+early. On the right, the same shops are sorted by how full they are, and the larger errors all belong to shops above 85 % load. The orange
 triangles are the 18 shops with high demand.
 
-**A second model** estimates how many orders a day a shop can ship (error on the test shops: 1.1 %). The service uses it to decide when to
-add a warning and when to give no date.
+A second model estimates how many orders a day a shop can ship (error on the test shops: 1.1 %). The service uses it to decide when to add a
+warning and when to give no date.
 
 ## Would a spreadsheet be enough?
 
-**For two thirds of the shops, yes.** Planners often work with static models: capacity calculations and queueing formulas in a spreadsheet.
-They are quick to build, easy to check and need no simulation. So I built one with textbook formulas only and compared it with the
-simulation, on the 291 training shops ([scripts/compare_spreadsheet.py](scripts/compare_spreadsheet.py)):
+For two thirds of the shops it would. Planners often work with static models, which are capacity calculations and queueing formulas in a
+spreadsheet. They are quick to build and easy to check, and they need no simulation. So I built one with textbook formulas only and compared
+it with the simulation, on the 291 training shops ([scripts/compare_spreadsheet.py](scripts/compare_spreadsheet.py)):
 
 | Shops | Number | Spreadsheet | Model of this project |
 | --- | --- | --- | --- |
@@ -182,7 +197,7 @@ simulation, on the 291 training shops ([scripts/compare_spreadsheet.py](scripts/
 | 5 to 8 fitters, above 85 % full | 28 | 14 % too late on average | right on average, single dates about 8 % off |
 | 3 or 4 fitters | 68 | 13 % too early on average | 1 % too early on average, single dates about 5 % off |
 
-**An example:** the spreadsheet says that both of these shops are about 80 % full.
+In this example the spreadsheet says that both shops are about 80 % full:
 
 | Shop | Simulation | Spreadsheet | Model of this project |
 | --- | --- | --- | --- |
@@ -192,33 +207,34 @@ simulation, on the 291 training shops ([scripts/compare_spreadsheet.py](scripts/
 A large order needs two fitters at the same moment. In a team of three, one of them often has to wait although there is work. The formulas
 count working hours, so they do not see this: the second shop is really 95 % full.
 
-**The spreadsheet does not show when it is wrong.** 18 of the 400 simulated shops are too full for a reliable date, and it gives a date to all
-of them. The result also depends on who builds it: two other versions with textbook formulas were wrong by 16 % and 19 % over all shops, this one by 11 %, the
-model by 3 %.
+The spreadsheet also does not show when it is wrong. 18 of the 400 simulated shops are too full for a reliable date, and it gives a date to
+all of them. Its result also depends on who builds it. Two other versions with textbook formulas were wrong by 16 % and 19 % over all shops,
+this one by 11 %, the model by 3 %.
 
-**What each part is good for:** the formulas are the right start, and the model uses them as inputs. The simulation shows where they fail and
-by how much. The machine-learning model is these formulas, corrected with the simulation results, and it answers at once without simulation
-software. For a few questions about a simulation as fast as this one, running it directly is just as exact.
+The formulas are the right start, and the model uses them as inputs. The simulation shows where they fail and by how much. The
+machine-learning model is these formulas, corrected with the simulation results, and it answers at once without simulation software. For a
+few questions about a simulation as fast as this one, running it directly is just as exact.
 
 ## Limits
 
-- **Very busy shops are the weak point.** In the busiest fifth of the test shops the error is 12.8 %, and the dates are 7.7 % too early on
-  average. Six dates were more than 10 % too early. Four of these come with a warning, but the largest one (22 %) does not: this shop is
-  at 87 % load, and the warning starts at 90 %.
-- **89 % is an average.** In an unlucky half-year (1 in 10 is worse) only 82 % of the orders ship in time. In the busiest
+- The model is weakest in very busy shops. In the busiest fifth of the test shops the error is 12.8 %, and the dates are 7.7 % too early on
+  average. Six dates were more than 10 % too early. Four of these come with a warning, but the largest one (22 %) does not: this shop is at
+  87 % load, and the warning starts at 90 %.
+- The 89 % of orders in time is an average. In an unlucky half-year (1 in 10 is worse) only 82 % of the orders ship in time. In the busiest
   fifth of the shops it is 84 % on average and 66 % in an unlucky half-year.
-- **Only this kind of shop:** 2 machines, 4 assembly bays, 1 test stand, and inputs inside the training ranges. The model cannot say what a
-  third machine would change, and for a shop with 8 fitters it cannot say what a ninth would bring.
-- **Waiting places at the test stand:** the simulated shops show no clear effect, so the model gives no advice on them. This does not prove
-  that there is none.
-- **Synthetic data:** the process times are invented. For a real plant, the same steps would start from its own, validated simulation model.
-- **Not tried on a slow simulation:** when one run takes minutes to hours, the runs are the main cost. They are made once and can run in
-  parallel, if the licence allows it, and far fewer can be enough. With about 230 training runs instead of 930, the error on single runs
-  rises from 15.4 % to 16.0 %, and the model's own part of it, without chance, from about 3.4 % to 5.4 %
+- The model knows only this kind of shop, with 2 machines, 4 assembly bays, 1 test stand, and inputs inside the training ranges. It cannot
+  say what a third machine would change, and for a shop with 8 fitters it cannot say what a ninth would bring.
+- For the waiting places at the test stand the simulated shops show no clear effect, so the model gives no advice on them. This does not
+  prove that there is none.
+- The data is synthetic, and the process times are invented. For a real plant, the same steps would start from its own, validated simulation
+  model.
+- The method has not been tried on a slow simulation. When one run takes minutes to hours, the runs are the main cost. They are made once
+  and can run in parallel, if the licence allows it, and far fewer can be enough. With about 230 training runs instead of 930, the error on
+  single runs rises from 15.4 % to 16.0 %, and the model's own part of it, without chance, from about 3.4 % to 5.4 %
   ([notebook 02](notebooks/02_model_selection.ipynb), section 4.3). So few are enough because the model is small: it learns 17 numbers, and
-  the formulas give the curve. Two cautions: the formulas were chosen with all training runs, and the second model and the final test
-  need runs too. For only a few questions, simulate directly.
-- **No monitoring:** nobody compares the promised dates with real ones. What a plant would need is in
+  the formulas give the curve. Two cautions: the formulas were chosen with all training runs, and the second model and the final test need
+  runs too. For only a few questions, simulate directly.
+- There is no monitoring, so nobody compares the promised dates with real ones. What a plant would need is in
   [Next steps in a real plant](#next-steps-in-a-real-plant).
 
 ## Architecture
@@ -262,8 +278,8 @@ flowchart LR
     M -->|copied into the image| API
 ```
 
-AnyLogic is used **only offline**, to generate the training data. The serving container holds the trained model and Python, nothing from the
-simulation.
+AnyLogic is used only offline, to generate the training data. The container that serves the answers holds the trained model and Python,
+nothing from the simulation.
 
 ## Repository layout
 
@@ -286,8 +302,8 @@ simulation.
 
 ## How to run
 
-You need [uv](https://docs.astral.sh/uv/); it installs Python 3.11 and all packages. Data and trained models are committed, so
-every step works on its own.
+You need [uv](https://docs.astral.sh/uv/), a package manager for Python, which installs Python 3.11 and all packages. Data and trained
+models are committed, so every step works on its own.
 
 ```bash
 git clone https://github.com/gigifumagalli/jobshop-leadtime-surrogate.git
@@ -303,21 +319,21 @@ uv run uvicorn jobshop_surrogate.predict:app --port 9696       # start the servi
 The training script (`train`) first repeats the final test of the notebook (error on the 73 test shops) and stops if the result is
 different. So the saved models are built in the same way as the tested ones; they are then trained on all shops.
 
-**Notebooks:** they are saved with their results. To run them again (about 3 minutes on a laptop), open them in VS Code with the `.venv`
-kernel, or run:
+The notebooks are saved with their results. To run them again (about 3 minutes on a laptop), open them in VS Code with the `.venv` kernel,
+or run:
 
 ```bash
 uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb notebooks/02_model_selection.ipynb
 ```
 
-**With Docker:**
+With Docker (the service and everything it needs in one image):
 
 ```bash
 docker build -t jobshop-surrogate .
 docker run --rm -p 9696:9696 jobshop-surrogate
 ```
 
-**Web app:** online at [jobshop-leadtime.streamlit.app](https://jobshop-leadtime.streamlit.app/), or on your own computer:
+The web app is online at [jobshop-leadtime.streamlit.app](https://jobshop-leadtime.streamlit.app/). On your own computer it starts with:
 
 ```bash
 uv run --no-project --python 3.11 --with-requirements app/requirements.txt streamlit run app/streamlit_app.py
@@ -326,7 +342,7 @@ uv run --no-project --python 3.11 --with-requirements app/requirements.txt strea
 The large date comes from the service in the cloud. The two charts need about 40 answers, so the app calculates them itself, with the same model
 file and the same rules. It does this for the large date too when the service does not answer within 2.5 seconds, and says so.
 
-**Ask for a date:**
+Ask the service on your computer for a date:
 
 ```bash
 curl -s localhost:9696/predict -H 'Content-Type: application/json' -d '{
@@ -358,7 +374,7 @@ input is outside the range of the table, if the shop is too close to its limit (
 of the load puts the shop above every shop used for training (rare). `message` gives the reason. Dates for different numbers of
 waiting places should not be compared: the model has learned no effect of them.
 
-**Example questions of a planner for this shop:**
+Example questions of a planner for this shop, with the answers of the service:
 
 | Question | Change | Answer |
 | --- | --- | --- |
@@ -369,8 +385,8 @@ waiting places should not be compared: the model has learned no effect of them.
 
 ## The service in the cloud
 
-The same Docker image runs on AWS Lambda behind a public address: **[open the
-service](https://b3wasnfmkckeiszcfg4hhme4pq0jbhvc.lambda-url.eu-north-1.on.aws/docs)**
+The same Docker image runs on AWS Lambda behind a public address:
+[open the service](https://b3wasnfmkckeiszcfg4hhme4pq0jbhvc.lambda-url.eu-north-1.on.aws/docs)
 
 ```bash
 curl -s https://b3wasnfmkckeiszcfg4hhme4pq0jbhvc.lambda-url.eu-north-1.on.aws/predict \
@@ -385,12 +401,12 @@ The answer is the same as on your own computer: 2.33 days. The address stays onl
 
 ![The same request in the browser, 29 December 2026](images/cloud_request.png)
 
-**Is it the same service?** 8 requests gave the same answers from the container on the author's computer and from the cloud, including the
-two that are rejected. `/health` returns the fingerprint (SHA-256) of the model file, and it is the one of `models/model.bin`.
+The cloud runs the same service as the container on my computer. In a check, 8 requests gave the same answers from both, including the two
+that are rejected. `/health` returns the fingerprint (SHA-256) of the model file, and it is the one of `models/model.bin`.
 
-**Speed:** a normal answer takes about 15 ms inside Lambda, and 0.1 to 0.3 s with the connection. The first request after a pause is slower,
-because Lambda has to start the container: 2.9 s after one hour without requests and 5.7 s after a night. The very first request after the
-upload took 17.6 s. Each of these three was measured once.
+A normal answer takes about 15 ms inside Lambda, and 0.1 to 0.3 s with the connection. The first request after a pause is slower, because
+Lambda has to start the container (a cold start): 2.9 s after one hour without requests and 5.7 s after a night. The very first request
+after the upload took 17.6 s. Each of these three was measured once.
 
 | Setting | Value | Why |
 | --- | --- | --- |
@@ -400,7 +416,7 @@ upload took 17.6 s. Each of these three was measured once.
 | Log | time, IP address, path and status of each request, deleted after 30 days | the 9 numbers of a request are not stored |
 | Requests at the same time | at most 10 (limit of the AWS account) | also limits what misuse can cost: the account runs on free credits, so there is no bill, but if the credits are used up, the address goes offline. A budget alert sends an e-mail at 5 USD a month |
 
-**Deploy it yourself:** you need Docker, an AWS account and the [AWS CLI](https://docs.aws.amazon.com/cli/), logged in.
+To deploy it yourself you need Docker, an AWS account and the [AWS CLI](https://docs.aws.amazon.com/cli/), logged in.
 
 ```bash
 AWS_REGION=eu-north-1 scripts/deploy_aws.sh      # builds the image, creates everything on AWS and prints the address
@@ -410,8 +426,9 @@ It takes about two minutes when the image is already built. The script is for th
 exists. It builds for the processor of your computer; the live service was built on arm64 (Apple Silicon), the version for Intel and AMD has
 not been tested.
 
-**Dashboard:** `aws cloudwatch put-dashboard --dashboard-name jobshop-surrogate --dashboard-body file://scripts/aws_dashboard.json` (the region is
-written in the file).
+The monitoring dashboard is created with
+`aws cloudwatch put-dashboard --dashboard-name jobshop-surrogate --dashboard-body file://scripts/aws_dashboard.json` (the region is written
+in the file).
 
 <details>
 <summary>Delete everything again</summary>
@@ -433,7 +450,9 @@ aws cloudwatch delete-dashboards --dashboard-names "${NAME}"
 ## Next steps in a real plant
 
 This project ends with a tested service in the cloud. In a company the work goes on, because a model can become wrong without any error
-message. Nothing in the last column is built; it shows how the project could be extended.
+message. The table
+lists what a plant would need to run it, with the usual terms from MLOps, the practice of keeping machine-learning models working in daily
+use. Nothing in the last column is built; it shows how the project could be extended.
 
 | Question | MLOps term | Already here | What a plant would add |
 | --- | --- | --- | --- |
@@ -444,6 +463,18 @@ message. Nothing in the last column is built; it shows how the project could be 
 | **How does a change reach the users?** | CI/CD | tests and a deployment script, both started by hand | run the tests at every change and deploy only if they pass; keep the last version ready to go back |
 | **Is it useful, and can it be explained?** | Business KPIs, governance | the inputs are few and known, and every "no date" comes with a reason; no personal data | compare late orders, penalties and time per quote before and after; name a person who decides when the model is switched off |
 
-**What is special about a surrogate:** it learns from a simulation, not from the plant. So there are two possible reasons for wrong dates. If the
-model no longer agrees with the simulation, train it again. If the simulation no longer agrees with the plant, for example after a new machine
-or a new shift plan, training again on the old runs does not help: the simulation has to be updated first.
+A surrogate differs from other models in that it learns from a simulation and never sees the plant. Wrong dates can therefore have two
+causes. If the model no longer agrees with the simulation, train it again. If the simulation no longer agrees with the plant, for example
+after a new machine or a new shift plan, training again on the old runs does not help, and the simulation has to be updated first.
+
+## How this project was made
+
+I developed this project together with AI assistants. I chose the problem and the type of factory, and made the main decisions on the way:
+how to treat the warm-up and the open orders, which shops are too full for training, when the service gives no date, and which model to use.
+We worked on the code and the text step by step: the assistants wrote drafts, and I read them, asked questions, requested changes and decided
+what went into the project. They also set up the cloud service and reviewed the work in separate sessions.
+
+To check the work, the simulation was compared with calculations by hand, the test shops were used only once, at the end, and the training
+and both notebooks were run again from a clean copy with the same results. The decisions and their reasons are in
+[DECISIONS.md](DECISIONS.md). The mistakes that were found on the way, each with its cause and a rule to prevent it, are in
+[BUG_LOG.md](BUG_LOG.md).
