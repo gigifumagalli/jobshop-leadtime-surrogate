@@ -29,7 +29,8 @@ Capstone 1 of the [ML Zoomcamp](https://github.com/DataTalksClub/machine-learnin
 ([details](#how-this-project-was-made)).
 
 **Contents:** [Problem](#problem) · [The simulated shop](#the-simulated-shop) · [Data](#data) · [Model and result](#model-and-result) ·
-[Would a spreadsheet be enough?](#would-a-spreadsheet-be-enough) · [Limits](#limits) · [Architecture](#architecture) ·
+[Would a spreadsheet be enough?](#would-a-spreadsheet-be-enough) · [Limits](#limits) · [Part 2: where to invest](#part-2-where-should-this-shop-invest) ·
+[Architecture](#architecture) ·
 [Repository layout](#repository-layout) · [How to run](#how-to-run) · [The service in the cloud](#the-service-in-the-cloud) ·
 [Next steps in a real plant](#next-steps-in-a-real-plant) · [How this project was made](#how-this-project-was-made)
 
@@ -237,6 +238,13 @@ few questions about a simulation as fast as this one, running it directly is jus
 - There is no monitoring, so nobody compares the promised dates with real ones. What a plant would need is in
   [Next steps in a real plant](#next-steps-in-a-real-plant).
 
+## Part 2: where should this shop invest?
+
+The model above cannot say what a third machine would change. A second study asks this question: orders are growing, should the manager improve
+the process, hire, or buy? It uses a new simulation model in which people, machines, test stands and working times can be changed, calculates which
+changes pay off, and lets a machine-learning model search 1,296 possible shops. One result: a machine, a test stand and a technician let a shop
+with 3 fitters take only 4 % more orders. With a fourth fitter in place, the same purchase adds 39 %. **[Read the study](investment_study/README.md)**
+
 ## Architecture
 
 ```mermaid
@@ -292,6 +300,7 @@ nothing from the simulation.
 | `data/test_runs/` | p90 of the test shops, 20 runs each |
 | `notebooks/` | `01_eda.ipynb` (from the raw orders to the training table), `02_model_selection.ipynb` (split, features, tuning, final test) |
 | `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `compare_spreadsheet.py` (would a spreadsheet be enough), `fitter_study.py` (why small crews lose capacity), `test_runs.py` (20 runs for each test shop), `deploy_aws.sh` (deployment on AWS Lambda), `aws_dashboard.json` (its monitoring dashboard), `draw_shop.py` (the picture at the top) |
+| `investment_study/` | part 2: README, notebook and simulation model; its scripts are `scripts/investment_*.py`, its runs are in `data/investment/` |
 | `docs/` | `data_contract.md`: columns and guarantees of the simulation output, the load study and the training table |
 | `app/` | web app (Streamlit): `streamlit_app.py` (the page), `shop.py` (what it calculates), `requirements.txt` (only for the app) |
 | `tests/` | `pytest`: the AnyLogic model matches its generator, the formulas, the service gives the answers of the notebook, and the web app those of the service |

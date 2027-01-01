@@ -27,8 +27,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from investment_model import run_all
-from investment_runs import OUT_DIR, TODAY
+from investment_model import OUT_DIR, TODAY, run_all
 
 DEMAND_TODAY, PROMISE_D, WARMUP_D, RUN_DAYS = 3.44, 4.5, 30, 390
 LEVELS = np.round(np.arange(0.85, 1.951, 0.05), 2)

@@ -14,6 +14,11 @@ import numpy as np
 import run_batch
 
 ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "data" / "investment"
+# The reference shop: breakdowns, changeover and order types of the README example of part 1, with a team of 4 instead of 6.
+# Demand: 85 % of the limit that the model of part 1 estimates for it (4.04 orders a day).
+TODAY = {"demand_per_day": 3.44, "share_large": 0.25, "machining_mtbf_h": 220.0, "machining_mttr_h": 7.0,
+         "testbay_mtbf_h": 230.0, "testbay_mttr_h": 9.0, "changeover_h": 2.0, "crew_size": 4, "testbay_buffer": 4}
 
 
 def _load_generator():

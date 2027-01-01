@@ -13,8 +13,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from investment_model import run_all  # noqa: E402
-from investment_runs import TODAY  # noqa: E402
+from investment_model import TODAY, run_all  # noqa: E402
 from run_batch import INPUTS, INT_INPUTS  # noqa: E402
 
 QUIET = {**TODAY, "demand_per_day": 0.3, "machining_mtbf_h": 1e9, "testbay_mtbf_h": 1e9}  # orders never wait
