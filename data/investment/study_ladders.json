@@ -1,0 +1,1349 @@
+{
+ "main": [
+  {
+   "chosen": {
+    "changes": [
+     "assembly time -10 %"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 2,
+     "n_testbays": 1,
+     "assembly_factor": 0.9
+    },
+    "hurdle": 25,
+    "above": 79.70432324602048,
+    "large_orders_lose": false,
+    "gain": 104.70432324602048,
+    "low": 96.16416064350145,
+    "high": 112.53820174807306,
+    "limit": 3.7983253314027023,
+    "large_at_limit": 0.8679918289540942,
+    "large_change": 0.1482033963008761,
+    "large_change_se": 0.006102961270385644,
+    "close": true
+   },
+   "tried": [
+    {
+     "changes": [
+      "assembly time -10 %"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": 79.70432324602048,
+     "large_orders_lose": false,
+     "gain": 104.70432324602048,
+     "low": 96.16416064350145,
+     "high": 112.53820174807306,
+     "limit": 3.7983253314027023,
+     "large_at_limit": 0.8679918289540942,
+     "large_change": 0.1482033963008761,
+     "large_change_se": 0.006102961270385644,
+     "close": true
+    },
+    {
+     "changes": [
+      "small orders may pass"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "small_may_pass": 1
+     },
+     "hurdle": 25,
+     "above": 70.08501643213454,
+     "large_orders_lose": false,
+     "gain": 95.08501643213454,
+     "low": 85.62176370754622,
+     "high": 104.21958770351556,
+     "limit": 3.771971066159179,
+     "large_at_limit": 0.8268861191929221,
+     "large_change": 0.10195011322845471,
+     "large_change_se": 0.006343227628373767
+    },
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -13.09519176265859,
+     "large_orders_lose": false,
+     "gain": 11.90480823734141,
+     "low": 4.084713245915274,
+     "high": 21.25721687303223,
+     "limit": 3.5440800848035816,
+     "large_at_limit": 0.864539032843814,
+     "large_change": 0.006622303258256967,
+     "large_change_se": 0.004357141560668212
+    },
+    {
+     "changes": [
+      "faster changeovers"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "changeover_h": 1.2
+     },
+     "hurdle": 25,
+     "above": -18.002674123272726,
+     "large_orders_lose": false,
+     "gain": 6.997325876727274,
+     "low": 0.18415634011382304,
+     "high": 13.94900537911176,
+     "limit": 3.530634927651214,
+     "large_at_limit": 0.8666586216452747,
+     "large_change": 0.0067075564370489005,
+     "large_change_se": 0.004435419483236014
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "small orders may pass"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 2,
+     "n_testbays": 1,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1
+    },
+    "hurdle": 25,
+    "above": 32.56861385723348,
+    "large_orders_lose": false,
+    "gain": 57.56861385723348,
+    "low": 47.16955842365976,
+    "high": 65.50882855568138,
+    "limit": 3.9560475611485475,
+    "large_at_limit": 0.8450257341527423,
+    "large_change": 0.052449338118284894,
+    "large_change_se": 0.0045588148801900185,
+    "close": false
+   },
+   "tried": [
+    {
+     "changes": [
+      "small orders may pass"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1
+     },
+     "hurdle": 25,
+     "above": 32.56861385723348,
+     "large_orders_lose": false,
+     "gain": 57.56861385723348,
+     "low": 47.16955842365976,
+     "high": 65.50882855568138,
+     "limit": 3.9560475611485475,
+     "large_at_limit": 0.8450257341527423,
+     "large_change": 0.052449338118284894,
+     "large_change_se": 0.0045588148801900185,
+     "close": false
+    },
+    {
+     "changes": [
+      "faster changeovers"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "changeover_h": 1.2
+     },
+     "hurdle": 25,
+     "above": -7.826150794605574,
+     "large_orders_lose": false,
+     "gain": 17.173849205394426,
+     "low": 9.050517714257285,
+     "high": 25.04673290465262,
+     "limit": 3.845376973061317,
+     "large_at_limit": 0.8691381275617832,
+     "large_change": 0.019943758313655913,
+     "large_change_se": 0.004211897523455321
+    },
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -11.389886392747389,
+     "large_orders_lose": false,
+     "gain": 13.610113607252611,
+     "low": 5.180247277310085,
+     "high": 22.384756116443416,
+     "limit": 3.835613313888326,
+     "large_at_limit": 0.868016095548537,
+     "large_change": 0.013705986490678224,
+     "large_change_se": 0.004113729905446089
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "faster changeovers",
+     "faster test-stand repairs"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 2,
+     "n_testbays": 1,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1,
+     "changeover_h": 1.2,
+     "testbay_mttr_h": 6.75
+    },
+    "hurdle": 25,
+    "above": 12.503961496318674,
+    "large_orders_lose": false,
+    "gain": 37.503961496318674,
+    "low": 30.455740978601757,
+    "high": 48.270661206306514,
+    "limit": 4.0587981405905165,
+    "large_at_limit": 0.8470060167127986,
+    "large_change": 0.06326739194053099,
+    "large_change_se": 0.004548679897770236,
+    "close": true
+   },
+   "tried": [
+    {
+     "changes": [
+      "faster changeovers"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2
+     },
+     "hurdle": 25,
+     "above": -6.439909274249775,
+     "large_orders_lose": false,
+     "gain": 18.560090725750225,
+     "low": 13.422612655954106,
+     "high": 27.831703416540496,
+     "limit": 4.00689712478074,
+     "large_at_limit": 0.8484877648444478,
+     "large_change": 0.038509697202972815,
+     "large_change_se": 0.0047774438986093164
+    },
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -17.948187864112406,
+     "large_orders_lose": false,
+     "gain": 7.0518121358875945,
+     "low": 1.8916690252007775,
+     "high": 16.054333153863507,
+     "limit": 3.9753675943975546,
+     "large_at_limit": 0.8468683429740222,
+     "large_change": 0.01813537315295799,
+     "large_change_se": 0.004994149193999778
+    },
+    {
+     "changes": [
+      "faster changeovers",
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": 12.503961496318674,
+     "large_orders_lose": false,
+     "gain": 37.503961496318674,
+     "low": 30.455740978601757,
+     "high": 48.270661206306514,
+     "limit": 4.0587981405905165,
+     "large_at_limit": 0.8470060167127986,
+     "large_change": 0.06326739194053099,
+     "large_change_se": 0.004548679897770236,
+     "close": true
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "third machine"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 3,
+     "n_testbays": 1,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1,
+     "changeover_h": 1.2,
+     "testbay_mttr_h": 6.75
+    },
+    "hurdle": 25,
+    "above": 1.2956071969964036,
+    "large_orders_lose": false,
+    "gain": 26.295607196996404,
+    "low": 15.300455552667254,
+    "high": 33.65788286280392,
+    "limit": 4.130840900034342,
+    "large_at_limit": 0.842090025541982,
+    "large_change": 0.03575966415627552,
+    "large_change_se": 0.0062917217739721434,
+    "close": true
+   },
+   "tried": [
+    {
+     "changes": [
+      "third machine"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 3,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": 1.2956071969964036,
+     "large_orders_lose": false,
+     "gain": 26.295607196996404,
+     "low": 15.300455552667254,
+     "high": 33.65788286280392,
+     "limit": 4.130840900034342,
+     "large_at_limit": 0.842090025541982,
+     "large_change": 0.03575966415627552,
+     "large_change_se": 0.0062917217739721434,
+     "close": true
+    },
+    {
+     "changes": [
+      "second test stand"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -6.803443022573816,
+     "large_orders_lose": false,
+     "gain": 18.196556977426184,
+     "low": 8.659403007491056,
+     "high": 27.67065697927981,
+     "limit": 4.108651721350588,
+     "large_at_limit": 0.8432401670970555,
+     "large_change": 0.027087040550746178,
+     "large_change_se": 0.004819659689093431
+    },
+    {
+     "changes": [
+      "second test stand + technician"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 2,
+      "n_machines": 2,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 96,
+     "above": -21.390668684472487,
+     "large_orders_lose": false,
+     "gain": 74.60933131552751,
+     "low": 65.26103996906849,
+     "high": 85.77253501201466,
+     "limit": 4.263207267482373,
+     "large_at_limit": 0.83226372802276,
+     "large_change": 0.1032721233833086,
+     "large_change_se": 0.005529514793037684
+    },
+    {
+     "changes": [
+      "one more fitter"
+     ],
+     "shop": {
+      "crew_size": 4,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 71,
+     "above": -41.52684572319894,
+     "large_orders_lose": false,
+     "gain": 29.47315427680106,
+     "low": 20.523534297672096,
+     "high": 36.60441664752559,
+     "limit": 4.139546508472163,
+     "large_at_limit": 0.8760027601888407,
+     "large_change": 0.07890525486746658,
+     "large_change_se": 0.006101144175334919
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "second test stand + technician"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 2,
+     "n_machines": 3,
+     "n_testbays": 2,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1,
+     "changeover_h": 1.2,
+     "testbay_mttr_h": 6.75
+    },
+    "hurdle": 96,
+    "above": 12.051898444911174,
+    "large_orders_lose": false,
+    "gain": 108.05189844491117,
+    "low": 100.010001008506,
+    "high": 118.8979346179969,
+    "limit": 4.426873498513551,
+    "large_at_limit": 0.8298455775645713,
+    "large_change": 0.21515391401033612,
+    "large_change_se": 0.006437923504961255,
+    "close": true
+   },
+   "tried": [
+    {
+     "changes": [
+      "second test stand + technician"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 2,
+      "n_machines": 3,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 96,
+     "above": 12.051898444911174,
+     "large_orders_lose": false,
+     "gain": 108.05189844491117,
+     "low": 100.010001008506,
+     "high": 118.8979346179969,
+     "limit": 4.426873498513551,
+     "large_at_limit": 0.8298455775645713,
+     "large_change": 0.21515391401033612,
+     "large_change_se": 0.006437923504961255,
+     "close": true
+    },
+    {
+     "changes": [
+      "second test stand"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 3,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -14.04036673062211,
+     "large_orders_lose": false,
+     "gain": 10.95963326937789,
+     "low": 5.274469481689048,
+     "high": 19.66010621964386,
+     "limit": 4.160867292553186,
+     "large_at_limit": 0.8443097030699899,
+     "large_change": 0.02828545103382374,
+     "large_change_se": 0.006406941290140368
+    },
+    {
+     "changes": [
+      "one more fitter"
+     ],
+     "shop": {
+      "crew_size": 4,
+      "n_testers": 1,
+      "n_machines": 3,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 71,
+     "above": -53.11283499705985,
+     "large_orders_lose": false,
+     "gain": 17.887165002940147,
+     "low": 12.277763118083051,
+     "high": 26.87213734834233,
+     "limit": 4.179846831549247,
+     "large_at_limit": 0.876686739016001,
+     "large_change": 0.06845860556344585,
+     "large_change_se": 0.005637102029972192
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "one more fitter"
+    ],
+    "shop": {
+     "crew_size": 4,
+     "n_testers": 2,
+     "n_machines": 3,
+     "n_testbays": 2,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1,
+     "changeover_h": 1.2,
+     "testbay_mttr_h": 6.75
+    },
+    "hurdle": 71,
+    "above": 559.6534092263412,
+    "large_orders_lose": false,
+    "gain": 630.6534092263412,
+    "low": 620.4014533092345,
+    "high": 643.3600148200562,
+    "limit": 6.154691058037773,
+    "large_at_limit": 0.8561569994574475,
+    "large_change": NaN,
+    "large_change_se": NaN,
+    "close": false
+   },
+   "tried": [
+    {
+     "changes": [
+      "one more fitter"
+     ],
+     "shop": {
+      "crew_size": 4,
+      "n_testers": 2,
+      "n_machines": 3,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 71,
+     "above": 559.6534092263412,
+     "large_orders_lose": false,
+     "gain": 630.6534092263412,
+     "low": 620.4014533092345,
+     "high": 643.3600148200562,
+     "limit": 6.154691058037773,
+     "large_at_limit": 0.8561569994574475,
+     "large_change": NaN,
+     "large_change_se": NaN,
+     "close": false
+    }
+   ]
+  }
+ ],
+ "with shorter test time": [
+  {
+   "chosen": {
+    "changes": [
+     "assembly time -10 %"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 2,
+     "n_testbays": 1,
+     "assembly_factor": 0.9
+    },
+    "hurdle": 25,
+    "above": 79.70432324602048,
+    "large_orders_lose": false,
+    "gain": 104.70432324602048,
+    "low": 96.16416064350145,
+    "high": 112.53820174807306,
+    "limit": 3.7983253314027023,
+    "large_at_limit": 0.8679918289540942,
+    "large_change": 0.1482033963008761,
+    "large_change_se": 0.006102961270385644,
+    "close": true
+   },
+   "tried": [
+    {
+     "changes": [
+      "assembly time -10 %"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": 79.70432324602048,
+     "large_orders_lose": false,
+     "gain": 104.70432324602048,
+     "low": 96.16416064350145,
+     "high": 112.53820174807306,
+     "limit": 3.7983253314027023,
+     "large_at_limit": 0.8679918289540942,
+     "large_change": 0.1482033963008761,
+     "large_change_se": 0.006102961270385644,
+     "close": true
+    },
+    {
+     "changes": [
+      "small orders may pass"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "small_may_pass": 1
+     },
+     "hurdle": 25,
+     "above": 70.08501643213454,
+     "large_orders_lose": false,
+     "gain": 95.08501643213454,
+     "low": 85.62176370754622,
+     "high": 104.21958770351556,
+     "limit": 3.771971066159179,
+     "large_at_limit": 0.8268861191929221,
+     "large_change": 0.10195011322845471,
+     "large_change_se": 0.006343227628373767
+    },
+    {
+     "changes": [
+      "test time -10 %"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": -11.293472481194822,
+     "large_orders_lose": false,
+     "gain": 13.706527518805178,
+     "low": 6.17584610363384,
+     "high": 23.276740644645898,
+     "limit": 3.5490163020130714,
+     "large_at_limit": 0.8649106327972442,
+     "large_change": 0.01446173629723746,
+     "large_change_se": 0.004273816964405524
+    },
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -13.09519176265859,
+     "large_orders_lose": false,
+     "gain": 11.90480823734141,
+     "low": 4.084713245915274,
+     "high": 21.25721687303223,
+     "limit": 3.5440800848035816,
+     "large_at_limit": 0.864539032843814,
+     "large_change": 0.006622303258256967,
+     "large_change_se": 0.004357141560668212
+    },
+    {
+     "changes": [
+      "faster changeovers"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "changeover_h": 1.2
+     },
+     "hurdle": 25,
+     "above": -18.002674123272726,
+     "large_orders_lose": false,
+     "gain": 6.997325876727274,
+     "low": 0.18415634011382304,
+     "high": 13.94900537911176,
+     "limit": 3.530634927651214,
+     "large_at_limit": 0.8666586216452747,
+     "large_change": 0.0067075564370489005,
+     "large_change_se": 0.004435419483236014
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "small orders may pass"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 2,
+     "n_testbays": 1,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1
+    },
+    "hurdle": 25,
+    "above": 32.56861385723348,
+    "large_orders_lose": false,
+    "gain": 57.56861385723348,
+    "low": 47.16955842365976,
+    "high": 65.50882855568138,
+    "limit": 3.9560475611485475,
+    "large_at_limit": 0.8450257341527423,
+    "large_change": 0.052449338118284894,
+    "large_change_se": 0.0045588148801900185,
+    "close": false
+   },
+   "tried": [
+    {
+     "changes": [
+      "small orders may pass"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1
+     },
+     "hurdle": 25,
+     "above": 32.56861385723348,
+     "large_orders_lose": false,
+     "gain": 57.56861385723348,
+     "low": 47.16955842365976,
+     "high": 65.50882855568138,
+     "limit": 3.9560475611485475,
+     "large_at_limit": 0.8450257341527423,
+     "large_change": 0.052449338118284894,
+     "large_change_se": 0.0045588148801900185,
+     "close": false
+    },
+    {
+     "changes": [
+      "test time -10 %"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": 9.3211500393098,
+     "large_orders_lose": false,
+     "gain": 34.3211500393098,
+     "low": 25.402823221471746,
+     "high": 45.08533145398632,
+     "limit": 3.892355879455606,
+     "large_at_limit": 0.8663200831933389,
+     "large_change": 0.04546027788228324,
+     "large_change_se": 0.0047814780847706675
+    },
+    {
+     "changes": [
+      "faster changeovers"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "changeover_h": 1.2
+     },
+     "hurdle": 25,
+     "above": -7.826150794605574,
+     "large_orders_lose": false,
+     "gain": 17.173849205394426,
+     "low": 9.050517714257285,
+     "high": 25.04673290465262,
+     "limit": 3.845376973061317,
+     "large_at_limit": 0.8691381275617832,
+     "large_change": 0.019943758313655913,
+     "large_change_se": 0.004211897523455321
+    },
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -11.389886392747389,
+     "large_orders_lose": false,
+     "gain": 13.610113607252611,
+     "low": 5.180247277310085,
+     "high": 22.384756116443416,
+     "limit": 3.835613313888326,
+     "large_at_limit": 0.868016095548537,
+     "large_change": 0.013705986490678224,
+     "large_change_se": 0.004113729905446089
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "faster changeovers",
+     "test time -10 %"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 2,
+     "n_testbays": 1,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1,
+     "changeover_h": 1.2,
+     "test_factor": 0.9
+    },
+    "hurdle": 25,
+    "above": 61.6511291382392,
+    "large_orders_lose": false,
+    "gain": 86.6511291382392,
+    "low": 80.4215310820657,
+    "high": 96.19340818251398,
+    "limit": 4.193447914951943,
+    "large_at_limit": 0.8429621388141914,
+    "large_change": 0.12665705279105566,
+    "large_change_se": 0.005622337908679273,
+    "close": false
+   },
+   "tried": [
+    {
+     "changes": [
+      "test time -10 %"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": -2.4794776393617326,
+     "large_orders_lose": false,
+     "gain": 22.520522360638267,
+     "low": 16.0384816619471,
+     "high": 32.887717850378095,
+     "limit": 4.01774762241057,
+     "large_at_limit": 0.8465719927804471,
+     "large_change": 0.04379458213813281,
+     "large_change_se": 0.004841235736809317
+    },
+    {
+     "changes": [
+      "faster changeovers"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2
+     },
+     "hurdle": 25,
+     "above": -6.439909274249775,
+     "large_orders_lose": false,
+     "gain": 18.560090725750225,
+     "low": 13.422612655954106,
+     "high": 27.831703416540496,
+     "limit": 4.00689712478074,
+     "large_at_limit": 0.8484877648444478,
+     "large_change": 0.038509697202972815,
+     "large_change_se": 0.0047774438986093164
+    },
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -17.948187864112406,
+     "large_orders_lose": false,
+     "gain": 7.0518121358875945,
+     "low": 1.8916690252007775,
+     "high": 16.054333153863507,
+     "limit": 3.9753675943975546,
+     "large_at_limit": 0.8468683429740222,
+     "large_change": 0.01813537315295799,
+     "large_change_se": 0.004994149193999778
+    },
+    {
+     "changes": [
+      "faster changeovers",
+      "test time -10 %"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": 61.6511291382392,
+     "large_orders_lose": false,
+     "gain": 86.6511291382392,
+     "low": 80.4215310820657,
+     "high": 96.19340818251398,
+     "limit": 4.193447914951943,
+     "large_at_limit": 0.8429621388141914,
+     "large_change": 0.12665705279105566,
+     "large_change_se": 0.005622337908679273,
+     "close": false
+    },
+    {
+     "changes": [
+      "faster changeovers",
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": 12.503961496318674,
+     "large_orders_lose": false,
+     "gain": 37.503961496318674,
+     "low": 30.455740978601757,
+     "high": 48.270661206306514,
+     "limit": 4.0587981405905165,
+     "large_at_limit": 0.8470060167127986,
+     "large_change": 0.06326739194053099,
+     "large_change_se": 0.004548679897770236
+    },
+    {
+     "changes": [
+      "faster test-stand repairs",
+      "test time -10 %"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "testbay_mttr_h": 6.75,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": 2.544583052502915,
+     "large_orders_lose": false,
+     "gain": 27.544583052502915,
+     "low": 21.69109562207619,
+     "high": 37.63654243670358,
+     "limit": 4.031512172251295,
+     "large_at_limit": 0.8489175051189899,
+     "large_change": 0.05270032274064207,
+     "large_change_se": 0.004707544572533089
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "third machine"
+    ],
+    "shop": {
+     "crew_size": 3,
+     "n_testers": 1,
+     "n_machines": 3,
+     "n_testbays": 1,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1,
+     "changeover_h": 1.2,
+     "test_factor": 0.9
+    },
+    "hurdle": 25,
+    "above": 26.67044121035876,
+    "large_orders_lose": false,
+    "gain": 51.67044121035876,
+    "low": 44.9964675968364,
+    "high": 58.046616915738355,
+    "limit": 4.3350107675830625,
+    "large_at_limit": 0.836459020365442,
+    "large_change": 0.0855143593845088,
+    "large_change_se": 0.005857098168087141,
+    "close": false
+   },
+   "tried": [
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -22.983837547270063,
+     "large_orders_lose": false,
+     "gain": 2.016162452729935,
+     "low": -4.75652220932162,
+     "high": 8.79981758362409,
+     "limit": 4.198971647699148,
+     "large_at_limit": 0.8416657329973656,
+     "large_change": 0.004723967752228164,
+     "large_change_se": 0.005027866991961843
+    },
+    {
+     "changes": [
+      "third machine"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 3,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": 26.67044121035876,
+     "large_orders_lose": false,
+     "gain": 51.67044121035876,
+     "low": 44.9964675968364,
+     "high": 58.046616915738355,
+     "limit": 4.3350107675830625,
+     "large_at_limit": 0.836459020365442,
+     "large_change": 0.0855143593845088,
+     "large_change_se": 0.005857098168087141,
+     "close": false
+    },
+    {
+     "changes": [
+      "second test stand"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": -22.188895509357724,
+     "large_orders_lose": false,
+     "gain": 2.8111044906422755,
+     "low": -2.880883534238513,
+     "high": 9.249541596914922,
+     "limit": 4.2011495710906885,
+     "large_at_limit": 0.840966549427168,
+     "large_change": 0.011372352788651341,
+     "large_change_se": 0.0049525979027886455
+    },
+    {
+     "changes": [
+      "one more fitter"
+     ],
+     "shop": {
+      "crew_size": 4,
+      "n_testers": 1,
+      "n_machines": 2,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 71,
+     "above": -28.039199540404873,
+     "large_orders_lose": false,
+     "gain": 42.96080045959513,
+     "low": 37.05484770958073,
+     "high": 48.49541567092014,
+     "limit": 4.3111487381289155,
+     "large_at_limit": 0.8753901384321533,
+     "large_change": 0.09348724427024313,
+     "large_change_se": 0.00614220559120937
+    },
+    {
+     "changes": [
+      "second test stand + technician"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 2,
+      "n_machines": 2,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 96,
+     "above": -73.40356326808778,
+     "large_orders_lose": false,
+     "gain": 22.596436731912224,
+     "low": 15.739327379868184,
+     "high": 30.852279600952443,
+     "limit": 4.255355960792798,
+     "large_at_limit": 0.8349485501667305,
+     "large_change": 0.030305513772042048,
+     "large_change_se": 0.005007353438298188
+    }
+   ]
+  },
+  {
+   "chosen": {
+    "changes": [
+     "one more fitter"
+    ],
+    "shop": {
+     "crew_size": 4,
+     "n_testers": 1,
+     "n_machines": 3,
+     "n_testbays": 1,
+     "assembly_factor": 0.9,
+     "small_may_pass": 1,
+     "changeover_h": 1.2,
+     "test_factor": 0.9
+    },
+    "hurdle": 71,
+    "above": 43.716403883695065,
+    "large_orders_lose": false,
+    "gain": 114.71640388369507,
+    "low": 107.07100363703883,
+    "high": 121.01290159013159,
+    "limit": 4.649302285072638,
+    "large_at_limit": 0.8736424079138546,
+    "large_change": 0.2601251687968468,
+    "large_change_se": 0.007709209546158206,
+    "close": false
+   },
+   "tried": [
+    {
+     "changes": [
+      "faster test-stand repairs"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 3,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9,
+      "testbay_mttr_h": 6.75
+     },
+     "hurdle": 25,
+     "above": -16.84169859159268,
+     "large_orders_lose": false,
+     "gain": 8.15830140840732,
+     "low": 1.3453428705548018,
+     "high": 15.701683240619833,
+     "limit": 4.357362278291028,
+     "large_at_limit": 0.8361196131384803,
+     "large_change": 0.024733110089490307,
+     "large_change_se": 0.005669404348204509
+    },
+    {
+     "changes": [
+      "one more fitter"
+     ],
+     "shop": {
+      "crew_size": 4,
+      "n_testers": 1,
+      "n_machines": 3,
+      "n_testbays": 1,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 71,
+     "above": 43.716403883695065,
+     "large_orders_lose": false,
+     "gain": 114.71640388369507,
+     "low": 107.07100363703883,
+     "high": 121.01290159013159,
+     "limit": 4.649302285072638,
+     "large_at_limit": 0.8736424079138546,
+     "large_change": 0.2601251687968468,
+     "large_change_se": 0.007709209546158206,
+     "close": false
+    },
+    {
+     "changes": [
+      "second test stand"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 1,
+      "n_machines": 3,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 25,
+     "above": -14.187618368313665,
+     "large_orders_lose": false,
+     "gain": 10.812381631686335,
+     "low": 3.6772824176991303,
+     "high": 17.977895585451108,
+     "limit": 4.364633730957546,
+     "large_at_limit": 0.8377364825938912,
+     "large_change": 0.01940679015583835,
+     "large_change_se": 0.005812058808379983
+    },
+    {
+     "changes": [
+      "second test stand + technician"
+     ],
+     "shop": {
+      "crew_size": 3,
+      "n_testers": 2,
+      "n_machines": 3,
+      "n_testbays": 2,
+      "assembly_factor": 0.9,
+      "small_may_pass": 1,
+      "changeover_h": 1.2,
+      "test_factor": 0.9
+     },
+     "hurdle": 96,
+     "above": -50.13934463201055,
+     "large_orders_lose": false,
+     "gain": 45.86065536798945,
+     "low": 35.40237373841407,
+     "high": 54.52296181634066,
+     "limit": 4.460656398728239,
+     "large_at_limit": 0.8304647841402907,
+     "large_change": 0.08122056598772542,
+     "large_change_se": 0.006762049671471713
+    }
+   ]
+  }
+ ]
+}
