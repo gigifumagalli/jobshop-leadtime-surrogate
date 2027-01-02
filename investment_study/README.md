@@ -1,27 +1,20 @@
 # Where should this shop invest?
 
-A shop that builds heavy equipment is almost full, and sales expects growth. Should the manager improve the way of working, hire people, or buy
-equipment?
+A shop that builds heavy equipment is almost full, and sales expects growth. Should the manager improve the way of working, hire people, or buy equipment?
 
-The study starts from one **reference shop**: it gets 3.44 orders a day, and can take about 3.5 while 90 % of them still ship within 4.5 days. It is
-an example chosen for this study, not an average ([how it was chosen](#the-reference-shop)). Growth and extra orders are given in percent of its 3.44 orders a day.
+The study starts from one **reference shop**: it gets 3.44 orders a day, and can take about 3.5 while 90 % of them still ship within 4.5 days. It is an example chosen for this study, not an average ([how it was chosen](#the-reference-shop)). Growth and extra orders are given in percent of its 3.44 orders a day.
 
-Every option is tried in a factory simulation, and a cost calculation shows which ones pay off. Then a machine-learning model searches 1,296
-combinations of the options for shops that the step-by-step study missed.
+Every option is tried in a factory simulation, and a cost calculation shows which ones pay off. Then a machine-learning model searches 1,296 combinations of the options for shops that the step-by-step study missed.
 
 **In short**
 
-- **Up to about +20 % demand, no equipment has to be bought.** Letting small orders pass a waiting large order costs nothing and carries +9.5 %.
-  Four process improvements carry +18 %, one more fitter with faster changeovers and repairs +20 %.
-- **The same purchase can bring 4 % or 39 %.** A machine, a test stand and a technician let the reference shop take only 4 % more orders, because its
-  fitters are already busy. With a fourth fitter in place, the same purchase adds 39 %.
-- **The model found no shop that is clearly better,** so the step-by-step plan holds. On 60 shops it had never seen, its typical error is
-  0.9 % of today's orders. A hand calculation, fitted to the same data, is wrong by 3.2 %.
+- **Up to about +20 % demand, no equipment has to be bought.** Four process improvements carry +18 %, one more fitter with faster changeovers and repairs +20 %. One of the four is a rule: small orders may pass a waiting large order. Alone it carries +9.5 %, but a shop with production planning probably works like this already ([what this changes](#if-the-shop-already-has-the-rule)).
+- **The same purchase can bring 4 % or 39 %.** A machine, a test stand and a technician let the reference shop take only 4 % more orders, because its fitters are already busy. With a fourth fitter in place, the same purchase adds 39 %.
+- **The model found no shop that is clearly better,** so the step-by-step plan holds. On 60 shops it had never seen, its typical error is 0.9 % of today's orders. A hand calculation, fitted to the same data, is wrong by 3.2 %.
 
 **Built with:** AnyLogic (discrete-event simulation) · Python, pandas, scikit-learn, SciPy · about 430,000 simulated years
 
-It continues the [main project](../README.md), which predicts delivery dates for the same kind of shop. The shop and its working times are
-invented, so the numbers hold for this shop only.
+It continues the [main project](../README.md), which predicts delivery dates for the same kind of shop. The shop and its working times are invented, so the numbers hold for this shop only.
 
 ## The reference shop
 
@@ -33,8 +26,7 @@ In the tables and charts it is called "today". It is built in three steps:
 | equipment and people | 2 machines, 4 bays, 1 test stand, 3 fitters, 1 technician | the main project's equipment, with a small team, so that machines, people and test stand are almost equally busy |
 | demand | 3.44 orders a day (1,256 a year) | 85 % of the 4.04 a day that the main project's model estimates as the most a shop like this can ship (there, all 4 people share assembly and test) |
 
-It is busier than most: the 382 shops of the main project get 2.7 orders a day on average, and one in five gets more than 3.44. A shop with little work has no
-investment question. Shipping 4.04 orders a day would mean long waiting times. With the promise of 4.5 days, which is also an assumption, the simulation puts the limit at about 3.5.
+It is busier than most: the 382 shops of the main project get 2.7 orders a day on average, and one in five gets more than 3.44. A shop with little work has no investment question. Shipping 4.04 orders a day would mean long waiting times. With the promise of 4.5 days, which is also an assumption, the simulation puts the limit at about 3.5.
 
 ## The options
 
@@ -43,23 +35,20 @@ flowchart LR
     O[orders] --> M["machining<br/>2 CNC machines"] --> A["assembly<br/>3 fitters, 4 bays"] --> T["test<br/>1 stand, 1 technician"] --> S[shipped]
 ```
 
-A large order needs two fitters at the same moment. Machines and the test stand break down, and a machine needs a changeover when the next
-order is of another type.
+A large order needs two fitters at the same moment. Machines and the test stand break down, and a machine needs a changeover when the next order is of another type. Today's shop gives work to the fitters in the order of arrival: while a large order waits for its second fitter, the free fitter and the orders behind it wait too.
 
 | Improve the process | Hire | Buy |
 | --- | --- | --- |
-| a small order may pass a large one that waits for a second fitter (a rule, no cost) | a fourth, fifth or sixth fitter | a third CNC machine |
+| a small order may pass a large one that waits for a second fitter (a rule for the fitters) | a fourth, fifth or sixth fitter | a third CNC machine |
 | changeovers in 1.2 instead of 2 hours | a second test technician | a second test stand |
 | repairs of the test stand in 6.75 instead of 9 hours | | |
 | assembly 10 % faster | | |
 
-The simulation model is a new AnyLogic model, generated by Python code. In 48 test runs with today's settings it gives the same 54,577
-orders, one by one, as the checked model of the main project. Each new setting was also tested on its own ([model/check_model.py](model/check_model.py)).
+The simulation model is a new AnyLogic model, generated by Python code. In 48 test runs with today's settings it gives the same 54,577 orders, one by one, as the checked model of the main project. Each new setting was also tested on its own ([model/check_model.py](model/check_model.py)).
 
 ## How a shop is measured
 
-The demand is raised step by step, and the simulation counts how many orders ship within 4.5 days. The **limit** of a shop is the demand at
-which this share falls below 90 %. Every point is the average of 400 simulated years, because one year can be lucky.
+The demand is raised step by step, and the simulation counts how many orders ship within 4.5 days. The **limit** of a shop is the demand at which this share falls below 90 %. Every point is the average of 400 simulated years, because one year can be lucky.
 
 ![Share of orders in time over demand, for 3 and 4 fitters](images/limit.png)
 
@@ -67,15 +56,11 @@ which this share falls below 90 %. Every point is the average of 400 simulated y
 
 ![Gain of every change alone, with 3 and with 4 fitters](images/changes_alone.png)
 
-With 3 fitters, assembly holds the shop back, and only changes in assembly help much. With 4 fitters the machines and the test stand hold it
-back, both at once. Then a machine alone brings 48 orders a year (4 % of today's orders), a stand with technician 50 (4 %), and all of them
-together 495 (39 %).
+With 3 fitters, assembly holds the shop back, and only changes in assembly help much. With 4 fitters the machines and the test stand hold it back, both at once. Then a machine alone brings 48 orders a year (4 % of today's orders), a stand with technician 50 (4 %), and all of them together 495 (39 %).
 
-**So the gains of single purchases cannot be added up.** The same equipment brings only 45 orders a year (4 %) in today's shop, because it would mostly
-stand idle.
+**So the gains of single purchases cannot be added up.** The same equipment brings only 45 orders a year (4 %) in today's shop, because it would mostly stand idle.
 
-A capacity calculation by hand finds this bottleneck too, and it should come first. But it does not see the waiting: the real limit is 11 to 22 %
-lower, and it shows no effect for a fourth fitter or for the free rule.
+A capacity calculation by hand finds this bottleneck too, and it should come first. But it does not see the waiting: the real limit is 11 to 22 % lower, and it shows no effect for a fourth fitter or for the rule.
 
 ## Which shop for which growth
 
@@ -90,21 +75,27 @@ lower, and it shows no effect for a fourth fitter or for the free rule.
 
 Up to about +20 %, nothing has to be bought.
 
+### If the shop already has the rule
+
+The rule "small orders may pass" is only new because today's shop works strictly in the order of arrival. A foreman or a planning system would hardly leave a fitter idle while a small order waits. A shop that works like this already starts from the second row of the table:
+
+- **It is less full than today's shop.** It carries +9.5 % as it is, and three of the four process improvements are still open.
+- **The limits in the table stay the same.** The shops with +18 % and +29 % include the rule, the shops with +20 % and +56 % do not use it. With four fitters, faster changeovers and repairs, the rule changes almost nothing: the limit is 4.13 orders a day with it and 4.14 without.
+- **The earnings in the next section are lower.** They are counted against today's shop without the rule. Against a shop with the rule, every result from +9.5 % growth on is about 0.4 million EUR a year lower.
+
+The rule also has a price. At the limit of the shops in the table that use it, 83 to 85 % of the large orders ship in time, against 86 to 87 % in the others.
+
 ## Does it pay off
 
-Each shop is compared with today's shop at the same demand, and only orders that are really placed count. One position, staffed around the
-clock, costs 307,000 EUR a year. The margin is 4,300 EUR per order. These are examples that a real plant would replace.
+Each shop is compared with today's shop at the same demand, and only orders that are really placed count. One position, staffed around the clock, costs 307,000 EUR a year. The margin is 4,300 EUR per order. These are examples that a real plant would replace.
 
 ![Yearly result of five shops over the growth of demand](images/result.png)
 
-**How to read it:** pick a growth on the bottom axis and go up. The height is what the shop earns more than today's shop, in percent of
-what that shop earns today (5.4 million EUR a year). Shops with a dashed line still have to pay for something whose price is not known.
+**How to read it:** pick a growth on the bottom axis and go up. The height is what the shop earns more than today's shop, in percent of what that shop earns today (5.4 million EUR a year). Shops with a dashed line still have to pay for something whose price is not known.
 
-**Example:** at +20 % demand, one more fitter with faster changeovers and repairs ships 224 more orders a year. They bring 963,000 EUR. After
-the costs, about 619,000 EUR a year are left, or 11 % of today's margin.
+**Example:** at +20 % demand, one more fitter with faster changeovers and repairs ships 224 more orders a year. They bring 963,000 EUR. After the costs, about 619,000 EUR a year are left, or 11 % of today's margin.
 
-There is no public price for a test stand or for a project that makes assembly faster. So the study turns the question around and gives the
-**highest price** at which a shop is still as good as the best shop that needs none of these:
+There is no public price for a test stand or for a project that makes assembly faster. So the study turns the question around and gives the **highest price** at which a shop is still as good as the best shop that needs none of these:
 
 | Growth of demand | Faster assembly alone | Machine and stand, with one more fitter and technician |
 | --- | --- | --- |
@@ -112,22 +103,22 @@ There is no public price for a test stand or for a project that makes assembly f
 | +30 % | 0.6 million EUR | 0.9 million EUR |
 | +40 % | 0.6 million EUR | 2.8 million EUR |
 
-Faster assembly is worth a lot because it replaces a position that would cost money every year. If an order earns twice as much (8,550 EUR), hiring is
-better, and its budget falls to about 0.15 million EUR.
+Faster assembly is worth a lot because it replaces a position that would cost money every year. If an order earns twice as much (8,550 EUR), hiring is better, and its budget falls to about 0.15 million EUR.
 
 ## Can a model find a better shop
 
-The study above goes step by step, so it can miss a good combination. With projects done halfway (for example changeovers in 1.6 instead of 1.2 hours)
-there are 1,296 possible shops. This simulation could run them all in one night. A factory model that needs minutes or hours for one run could not, so the study
-shows the usual way for that case:
+The study above goes step by step, so it can miss a good combination. With projects done halfway (for example changeovers in 1.6 instead of 1.2 hours) there are 1,296 possible shops. This simulation could run them all in one night. A factory model that needs minutes or hours for one run could not, so the study shows the usual way for that case:
 
 ```mermaid
 flowchart LR
     A["simulate a sample<br/>300 shops"] --> B["train models,<br/>choose one"] --> C["test once<br/>60 new shops"] --> D["predict all shops,<br/>propose the cheapest"] --> E["simulate the proposals"] --> F["simulate the winners<br/>again with new random events"]
 ```
 
-The chosen model is a Gaussian process. It predicts a new shop from the shops it knows, and similar shops count more. Its inputs are the settings of a shop and
-the capacity calculated by hand. It was compared with a linear model (Ridge) and with decision trees (gradient boosting).
+**Why not a genetic algorithm?** It would be the usual choice: the optimizers in simulation programs are search methods, often genetic algorithms, that try one shop after another in the simulation ([Amaran et al., 2016](https://arxiv.org/abs/1706.08591), table 4). A genetic algorithm searches, a model predicts. Here the model predicts all 1,296 shops in a second, so the search is only a sorted list. With far more combinations the two work together: Airbus Helicopters trained a model on an AnyLogic simulation and let a genetic algorithm search on the model, because simulating 20 configurations took about four days ([Saadi et al., 2025](https://www.informs-sim.org/wsc25papers/con243.pdf)).
+
+**Was a model needed here? No.** For these few shops it would be enough to simulate from the cheapest shop upwards, until one carries the demand. A model is worth it when a run is slow, when there are more options, or when costs and demand change often.
+
+The chosen model is a Gaussian process. It predicts a new shop from the shops it knows, and similar shops count more. Its inputs are the settings of a shop and the capacity calculated by hand. It was compared with a linear model (Ridge) and with decision trees (gradient boosting).
 
 ![Error of the spreadsheet and of the model for shops they have not seen](images/model.png)
 
@@ -140,16 +131,14 @@ the capacity calculated by hand. It was compared with a linear model (Ridge) and
 | proposals that carry the demand in the simulation | 24 of 28 | 28 of 31 |
 
 - **The search found the same shops as the step-by-step study** for +20 % without a purchase, and for +30 and +40 % with machine and stand. Nothing was clearly cheaper.
-- **One apparent bargain was luck.** Among 130 further candidates, one seemed to carry +30 % at little more than half the cost. Simulated again with new random events,
-  it failed.
-- **The better error changed few decisions.** It matters only for shops whose limit is close to the demand. There it saves simulation: 130 candidates had to be checked with
-  the model, 315 would be needed with the spreadsheet.
+- **One apparent bargain was luck.** Among 130 further candidates, one seemed to carry +30 % at little more than half the cost. Simulated again with new random events, it failed.
+- **The better error changed few decisions.** It matters only for shops whose limit is close to the demand. There it saves simulation: 130 candidates had to be checked with the model, 315 would be needed with the spreadsheet.
 
 ## Limits
 
 - The shop is invented. In a real plant the simulation first has to be checked against the plant's own data.
-- Today's shop was chosen by hand, with machines, fitters and test stand almost equally full. In a shop with one clear bottleneck the answer
-  would be simpler.
+- Today's shop was chosen by hand, with machines, fitters and test stand almost equally full. In a shop with one clear bottleneck the answer would be simpler.
+- Today's shop gives work to the fitters strictly in the order of arrival. A real shop with production planning is probably less naive, so the gain of the rule "small orders may pass" (+9.5 %) is mostly a weakness of this starting point, not a new improvement.
 - "Assembly 10 % faster" is a target. With 5 %, this step brings 59 instead of 105 orders a year.
 - Machine operators, shifts, sick days, scrap, transport and floor space are not in the model.
 - Each result is a steady year at one demand. The study does not say how fast demand grows.
@@ -167,8 +156,7 @@ uv run --with nbconvert jupyter nbconvert --to notebook --execute --inplace inve
 <details>
 <summary>Run the simulations again in AnyLogic</summary>
 
-To simulate again, you need AnyLogic (the free edition is enough). Open `investment_study/model/JobShopInvestment/JobShopInvestment.alp`, export its
-"RL experiment" (the version that runs without the AnyLogic window) as a zip file, and run:
+To simulate again, you need AnyLogic (the free edition is enough). Open `investment_study/model/JobShopInvestment/JobShopInvestment.alp`, export its "RL experiment" (the version that runs without the AnyLogic window) as a zip file, and run:
 
 ```bash
 export PYTHONPATH=src:scripts
@@ -180,6 +168,8 @@ uv run --group sim python scripts/investment_ml.py --model path/JobShopInvestmen
 Runs that are already stored are not repeated. To start from zero, move the files `*_runs.csv.gz` in `data/investment/` away.
 
 </details>
+
+**Files**
 
 | Path | Content |
 | --- | --- |
