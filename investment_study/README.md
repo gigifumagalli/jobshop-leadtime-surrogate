@@ -107,16 +107,16 @@ Faster assembly is worth a lot because it replaces a position that would cost mo
 
 ## Can a model find a better shop
 
-The study above goes step by step, so it can miss a good combination. With projects done halfway (for example changeovers in 1.6 instead of 1.2 hours) there are 1,296 possible shops. This simulation could run them all in one night. A factory model that needs minutes or hours for one run could not, so the study shows the usual way for that case:
+The study above goes step by step, so it can miss a good combination. With projects done halfway (for example changeovers in 1.6 instead of 1.2 hours) there are 1,296 possible shops.
+
+**In industry, simulating them all is often too slow.** The simulation of a real plant is large, and one run takes minutes to hours. For a workshop of Airbus Helicopters, also simulated in AnyLogic, one configuration takes about 15 minutes when the runs are automated, and 20 configurations prepared by hand took about four days ([Saadi et al., 2025](https://www.informs-sim.org/wsc25papers/con243.pdf)). At 15 minutes each, 1,296 shops would take about two weeks. So a fast model learns from a sample of the runs and stands in for the simulation (a *surrogate*). This study shows the method on a small simulation, which could also run all 1,296 shops in one night, so every proposal of the model can be checked:
 
 ```mermaid
 flowchart LR
     A["simulate a sample<br/>300 shops"] --> B["train models,<br/>choose one"] --> C["test once<br/>60 new shops"] --> D["predict all shops,<br/>propose the cheapest"] --> E["simulate the proposals"] --> F["simulate the winners<br/>again with new random events"]
 ```
 
-**Why not a genetic algorithm?** It would be the usual choice: the optimizers in simulation programs are search methods, often genetic algorithms, that try one shop after another in the simulation ([Amaran et al., 2016](https://arxiv.org/abs/1706.08591), table 4). A genetic algorithm searches, a model predicts. Here the model predicts all 1,296 shops in a second, so the search is only a sorted list. With far more combinations the two work together: Airbus Helicopters trained a model on an AnyLogic simulation and let a genetic algorithm search on the model, because simulating 20 configurations took about four days ([Saadi et al., 2025](https://www.informs-sim.org/wsc25papers/con243.pdf)).
-
-**Was a model needed here? No.** For these few shops it would be enough to simulate from the cheapest shop upwards, until one carries the demand. A model is worth it when a run is slow, when there are more options, or when costs and demand change often.
+**Why not a genetic algorithm?** The optimizers in simulation programs are search methods, often genetic algorithms, that try one shop after another in the simulation ([Amaran et al., 2016](https://arxiv.org/abs/1706.08591), table 4). A genetic algorithm searches, a model predicts, and the two can work together. Airbus Helicopters trained a neural network on the simulation and let a genetic algorithm search about 6,000 configurations with it, in minutes. Here there are only 1,296 shops, so the model predicts them all, and the search is a sorted list.
 
 The chosen model is a Gaussian process. It predicts a new shop from the shops it knows, and similar shops count more. Its inputs are the settings of a shop and the capacity calculated by hand. It was compared with a linear model (Ridge) and with decision trees (gradient boosting).
 
