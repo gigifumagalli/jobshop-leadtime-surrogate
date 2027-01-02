@@ -56,9 +56,11 @@ The demand is raised step by step, and the simulation counts how many orders shi
 
 ![Gain of every change alone, with 3 and with 4 fitters](images/changes_alone.png)
 
-With 3 fitters, assembly holds the shop back, and only changes in assembly help much. With 4 fitters the machines and the test stand hold it back, both at once. Then a machine alone brings 48 orders a year (4 % of today's orders), a stand with technician 50 (4 %), and all of them together 495 (39 %).
+**How to read it:** a bar is what one change adds to the shop it is made in, in percent of today's orders (1 % is about 13 orders a year). Today's shop can already take 2 % more orders than it gets, and the shop with 4 fitters 16 % more. So "small orders may pass" adds 8 % here, and the shop then carries about +9.5 %, as in the table below.
 
-**So the gains of single purchases cannot be added up.** The same equipment brings only 45 orders a year (4 %) in today's shop, because it would mostly stand idle.
+With 3 fitters, assembly holds the shop back, and only changes in assembly help much. With 4 fitters the machines and the test stand hold it back, both at once. Then a machine alone brings 4 % of today's orders (48 a year), a stand with technician 4 % (50), and all of them together 39 % (495).
+
+**So the gains of single purchases cannot be added up.** The same equipment brings only 4 % (45 orders a year) in today's shop, because it would mostly stand idle.
 
 A capacity calculation by hand finds this bottleneck too, and it should come first. But it does not see the waiting: the real limit is 11 to 22 % lower, and it shows no effect for a fourth fitter or for the rule.
 
@@ -139,7 +141,7 @@ The chosen model is a Gaussian process. It predicts a new shop from the shops it
 - The shop is invented. In a real plant the simulation first has to be checked against the plant's own data.
 - Today's shop was chosen by hand, with machines, fitters and test stand almost equally full. In a shop with one clear bottleneck the answer would be simpler.
 - Today's shop gives work to the fitters strictly in the order of arrival. A real shop with production planning is probably less naive, so the gain of the rule "small orders may pass" (+9.5 %) is mostly a weakness of this starting point, not a new improvement.
-- "Assembly 10 % faster" is a target. With 5 %, this step brings 59 instead of 105 orders a year.
+- "Assembly 10 % faster" is a target. With 5 %, this step brings 5 % more orders instead of 8 % (59 instead of 105 a year).
 - Machine operators, shifts, sick days, scrap, transport and floor space are not in the model.
 - Each result is a steady year at one demand. The study does not say how fast demand grows.
 - The costs of the improvement projects are estimates.
