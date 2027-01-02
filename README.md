@@ -12,7 +12,7 @@ A job shop builds small numbers of different products to order and has to promis
 
 **Built with:** AnyLogic (discrete-event simulation) · Python, pandas, scikit-learn, XGBoost, LightGBM · FastAPI · Docker · AWS Lambda
 
-**[Open the web app](https://jobshop-leadtime.streamlit.app/)** to try the model. It needs no installation and no account, and it loads in about 10 seconds. After 12 hours without visitors it sleeps. Then click "Yes, get this app back up!" and wait about a minute.
+**[Open the web app](https://jobshop-leadtime.streamlit.app/)** to try the model. It needs no installation and no account, and it loads in about 10 seconds. After 12 hours without visitors it sleeps. Then click "Yes, get this app back up!" and wait about half a minute (32 seconds in our test).
 
 [![The web app: a busy shop, its delivery date and what would make it faster](images/app.png)](https://jobshop-leadtime.streamlit.app/)
 
@@ -44,7 +44,7 @@ A discrete-event simulation (DES) is a computer model of a process, here a facto
 
 A surrogate is a fast model that stands in for a slow one. Here it is a machine-learning model that has learned from many simulation runs which inputs lead to which result. It answers through a web API in milliseconds, so a planner can try every crew size and a sales system can quote every incoming order. It gives no date when a request is outside the range it was trained on or when the shop is too full. The technical name is *DES reduced-order surrogate*.
 
-The simulated shop is the one in the picture at the top, with 2 CNC machines, 4 assembly bays and a single test stand. The machines and the test stand break down, and a machine needs a changeover (it is set up again) when the next order is of another type. Assembly and test share one team of fitters, so the two steps compete for them. Orders wait at every step, and this waiting makes the delivery date hard to predict.
+The simulated shop is the one in the picture at the top, with 2 CNC machines, 4 assembly bays and a single test stand. The machines and the test stand break down, and a machine needs a changeover (it is set up again) when the next order is of another type. Assembly and test share one team of fitters, so the two steps compete for them. Machine operators are not modelled, a fitter is a position that is staffed around the clock, and we set no priority for any step when a fitter becomes free. Orders wait at every step, and this waiting makes the delivery date hard to predict.
 
 Within a run, these things vary at random:
 
@@ -145,7 +145,7 @@ In this example the spreadsheet says that both shops are about 80 % full:
 | 5 fitters, 3.8 orders a day | 2.5 days | 2.5 days | 2.7 days |
 | 3 fitters, 2.3 orders a day (one of the largest differences) | **7.7 days** | **4.8 days** | 7.6 days |
 
-A large order needs two fitters at the same moment. In a team of three, one of them often has to wait although there is work. The formulas count working hours, so they do not see this: the second shop is really 95 % full.
+A large order needs two fitters at the same moment. In a team of three in this shop, where nobody may pass a waiting order, one of them often has to wait although there is work. The formulas count working hours, so they do not see this: the second shop is really 95 % full.
 
 The spreadsheet also does not show when it is wrong. 18 of the 400 simulated shops are too full for a reliable date, and it gives a date to all of them. Its result also depends on who builds it. Two other versions with textbook formulas were wrong by 16 % and 19 % over all shops, this one by 11 %, the model by 3 %.
 
@@ -157,8 +157,8 @@ The formulas are the right start, and the model uses them as inputs. The simulat
 - The 89 % of orders in time is an average. In an unlucky half-year (1 in 10 is worse) only 82 % of the orders ship in time. In the busiest fifth of the shops it is 84 % on average and 66 % in an unlucky half-year.
 - The model knows only this kind of shop, with 2 machines, 4 assembly bays, 1 test stand, and inputs inside the training ranges. It cannot say what a third machine would change, and for a shop with 8 fitters it cannot say what a ninth would bring.
 - For the waiting places at the test stand the simulated shops show no clear effect, so the model gives no advice on them. This does not prove that there is none.
-- The data is synthetic, and the process times are invented. For a real plant, the same steps would start from its own, validated simulation model.
 - The shop is simplified: one team for assembly and test, no machine operators and no production planning, so orders simply wait in line. In shops with 3 or 4 fitters this costs capacity. In a Python copy of these shops, two simple rules raise the most a shop can ship by 5 % (3 fitters) and 7 % (4 fitters): the test stand is served first, and a small order may pass a large one that waits for its second fitter ([notebook 01](notebooks/01_eda.ipynb), section 4.2). How much sooner the orders would ship was not measured. A plant with its own planning rules or its own test technicians needs its own simulation model; the method stays the same. In [part 2](investment_study/README.md), the second rule alone lets the example shop take 7 % more orders.
+- The data is synthetic, and the process times are invented. For a real plant, the same steps would start from its own, validated simulation model.
 - The method has not been tried on a slow simulation. When one run takes minutes to hours, the runs are the main cost. They are made once and can run in parallel, if the licence allows it, and far fewer can be enough. With about 230 training runs instead of 930, the error on single runs rises from 15.4 % to 16.0 %, and the model's own part of it, without chance, from about 3.4 % to 5.4 % ([notebook 02](notebooks/02_model_selection.ipynb), section 4.3). So few are enough because the model is small: it learns 17 numbers, and the formulas give the curve. Two cautions: the formulas were chosen with all training runs, and the second model and the final test need runs too. For only a few questions, simulate directly.
 - There is no monitoring, so nobody compares the promised dates with real ones. What a plant would need is in [Next steps in a real plant](#next-steps-in-a-real-plant).
 
@@ -168,44 +168,7 @@ The model above cannot say what a third machine would change. A second study ask
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph OFF["Offline: build and train (run once)"]
-        direction TB
-        subgraph P1["1 · Generate the dataset"]
-            direction TB
-            D["generate_design.py<br/>400 shops × 4 seeds"]
-            S["AnyLogic DES, run headless via Alpyne<br/>1,600 runs × 210 days"]
-            R["data/raw/<br/>runs + per-order lead times"]
-            D --> S --> R
-        end
-        subgraph P2["2 · Train the surrogate"]
-            direction TB
-            F["leave out shops above 95 % load →<br/>cut the warm-up →<br/>log(p90) as target + load formulas"]
-            CV["cross-validation, split by shop<br/>Ridge / random forest / XGBoost / LightGBM<br/>compared with the noise floor"]
-            M["model file<br/>+ training input ranges"]
-            F --> CV --> M
-        end
-        R --> F
-    end
-    subgraph ON["Online: serving (milliseconds, no AnyLogic)"]
-        direction TB
-        subgraph P3["3 · Package the API"]
-            direction TB
-            API["FastAPI · POST /predict<br/>9 inputs → range and load checks →<br/>date, date with a warning, or no date"]
-            DK["Docker image"]
-            API --> DK
-        end
-        subgraph P4["4 · Deploy and query"]
-            direction TB
-            CL["AWS Lambda (eu-north-1)<br/>container image + Function URL<br/>Lambda Web Adapter"]
-            U["planner in the browser (/docs) · other programs"]
-            U -->|request| CL
-        end
-        DK --> CL
-    end
-    M -->|copied into the image| API
-```
+![Architecture: the simulation creates the data and the model is trained offline; a web API on AWS Lambda answers requests online](images/architecture.png)
 
 AnyLogic is used only offline, to generate the training data. The container that serves the answers holds the trained model and Python, nothing from the simulation.
 
@@ -219,7 +182,7 @@ AnyLogic is used only offline, to generate the training data. The container that
 | `data/processed/` | `training_table.csv`, written by the EDA notebook: one row per run with the inputs, the loads and the p90 |
 | `data/test_runs/` | p90 of the test shops, 20 runs each |
 | `notebooks/` | `01_eda.ipynb` (from the raw orders to the training table), `02_model_selection.ipynb` (split, features, tuning, final test) |
-| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `compare_spreadsheet.py` (would a spreadsheet be enough), `fitter_study.py` (why small crews lose capacity), `test_runs.py` (20 runs for each test shop), `deploy_aws.sh` (deployment on AWS Lambda), `aws_dashboard.json` (its monitoring dashboard), `draw_shop.py` (the picture at the top) |
+| `scripts/` | `generate_design.py` (experiment design), `verify_model.py` (model checks), `run_batch.py` (headless simulation runs), `check_data.py` (load checks on the output), `load_study.py` (how full each shop can get), `compare_spreadsheet.py` (would a spreadsheet be enough), `fitter_study.py` (why small crews lose capacity), `test_runs.py` (20 runs for each test shop), `deploy_aws.sh` (deployment on AWS Lambda), `aws_dashboard.json` (its monitoring dashboard), `draw_shop.py` (the picture at the top), `draw_architecture.py` (the picture of the architecture) |
 | `investment_study/` | part 2: README, notebook and simulation model; its scripts are `scripts/investment_*.py`, its runs are in `data/investment/` |
 | `docs/` | `data_contract.md`: columns and guarantees of the simulation output, the load study and the training table |
 | `app/` | web app (Streamlit): `streamlit_app.py` (the page), `shop.py` (what it calculates), `requirements.txt` (only for the app) |
