@@ -56,9 +56,13 @@ The demand is raised step by step, and the simulation counts how many orders shi
 
 ![Gain of every change alone, with 3 and with 4 fitters](images/changes_alone.png)
 
-**How to read it:** a bar is what one change adds to the shop it is made in, in percent of today's orders (1 % is about 13 orders a year). Today's shop can already take 2 % more orders than it gets, and the shop with 4 fitters 16 % more. So "small orders may pass" adds 8 % here, and the shop then carries about +9.5 %, as in the table below.
+**How to read it:** each bar shows how many orders one change adds, in percent of today's orders (1 % is about 13 orders a year). Blue is today's shop, which has 3 fitters, and orange is the same shop with a fourth fitter. Example: one more fitter adds 14 % to today's shop.
 
-With 3 fitters, assembly holds the shop back, and only changes in assembly help much. With 4 fitters the machines and the test stand hold it back, both at once. Then a machine alone brings 4 % of today's orders (48 a year), a stand with technician 4 % (50), and all of them together 39 % (495).
+**The bars show what a change adds, the table in the next section shows the total for whole shops.** Today's shop is not completely full: it could take 2 % more orders without any change. One more fitter adds 14 %, so that shop can take 2 + 14 = 16 % more orders than today. It is the shop that the orange bars start from. All numbers are rounded, so a sum can differ from the table by up to one point.
+
+**With 3 fitters (blue), assembly holds the shop back:** only a fitter, faster assembly or the rule for small orders help much.
+
+**With 4 fitters (orange), more assembly brings nothing:** the first three orange bars are 0 %, 0 % and -1 %. A machine alone brings 4 % (48 orders a year), a stand with technician 4 % (50), but all of them together 39 % (495). So the machines and the test stand hold the shop back at the same time: whoever buys only one is stopped by the other.
 
 **So the gains of single purchases cannot be added up.** The same equipment brings only 4 % (45 orders a year) in today's shop, because it would mostly stand idle.
 
